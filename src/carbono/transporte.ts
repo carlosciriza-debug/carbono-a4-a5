@@ -27,7 +27,8 @@ export function fatorTransporte(c:ConfigTransporte) {
     }
     if(c.energia!=='diesel')return falta('Energia sem fonte operacional compatível.')
     const ef=ler('diesel_b15_ef_wtw')
-    const limite=teto(c.veiculo)
+    const limiteId=VEICULOS.find(v=>v.id===c.veiculo)?.limite
+    const limite=limiteId?ler(limiteId):null
     if(c.veiculo!=='santos'&&limite===null)return falta('Veículo sem fonte.')
     if(c.cargaT===null||!Number.isFinite(c.cargaT)||c.cargaT<=0||(limite!==null&&c.cargaT>limite))return falta('Informe carga efetiva positiva dentro do teto teórico.')
     if(c.veiculo==='santos'){

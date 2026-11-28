@@ -6,6 +6,7 @@ export type Fator = {
   fonte: string
   url: string
   ano: number | null
+  anosFonte?: string // anos originais; ano é o mais recente da composição
   verificado: boolean
   citacao?: string // forma curta, para a interface
   pagina?: string

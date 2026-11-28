@@ -109,7 +109,7 @@ function App() {
     [lote, resultados, rotas, edificio.volumeTerraM3],
   )
   const haNaoVerificados =
-    fatoresNaoVerificados(FATORES as unknown as Record<string, Fator>, SISTEMAS).length > 0
+    fatoresNaoVerificados(Object.fromEntries(Object.entries(FATORES).filter(([k])=>k!=='veiculos')) as Record<string,Fator>, SISTEMAS).length > 0
 
   const rotasNoMapa = useMemo(() => {
     const pesos = resultados.map((r) => ({ pesos: pesoPorPonto(r), total: totalA4A5(r) }))
@@ -117,7 +117,7 @@ function App() {
       const ponto = pontos.find((p) => p.id === r.pontoId)
       if (!r.geometria || !ponto) return []
       const peso = SISTEMAS.map((s, i) => {
-        const { pesos: porPonto, total } = pesos[i]
+        const { pesos: porPonto, total } = pesos[i] ?? { pesos: new Map<string,number>(), total: null }
         const kg = porPonto.get(r.pontoId)
         if (!kg || !total) return null
         return `${s.nome} ${((kg / total) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}%`
