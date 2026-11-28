@@ -32,6 +32,7 @@ import { useRotas } from './dados/useRotas'
 import { type ControleMapa, Mapa, type RotaNoMapa } from './geometria/Mapa'
 import { PainelTerreno } from './geometria/PainelTerreno'
 import type { Lote } from './geometria/lote'
+import { PainelExportarTerreno } from './visualizacao/PainelExportarTerreno'
 
 function baixarArquivo(nome: string, conteudo: string) {
   const url = URL.createObjectURL(new Blob([conteudo], { type: 'application/json' }))
@@ -200,6 +201,7 @@ function App() {
           }}
           aoApagar={() => mapa.current?.apagarLote()}
         >
+          <PainelExportarTerreno lote={lote} desenhando={desenhando} rotas={rotasNoMapa} calculandoRotas={estadoRotas.calculando} erroRotas={estadoRotas.erro} />
           <PainelEdificio edificio={edificio} aoMudar={setEdificio} destaque={destaque} aoDestacar={setDestaque} />
         </PainelTerreno>
 
