@@ -90,7 +90,7 @@ export function calcularSistema(
     if (a4t.kg === null && massa !== null) pendencias.push(m.nome + ': transporte A4 pendente — ' + a4t.info.motivo)
     if (a4t.modo !== 'legado') avisos.push(m.nome + ': ' + a4t.info.motivo)
     if (!origem && !a4t.manual) pendencias.push(`${m.nome}: nenhum fornecedor ativo no raio.`)
-    else if (massa !== null) {
+    else if (origem && !a4t.manual && massa !== null) {
       // Só avisa sobre o que de fato entrou na soma.
       if (origem.substituicao) avisos.push(`${m.nome}: usado o fornecedor geral mais próximo, por falta de um específico.`)
       if (origem.rota.estimada) avisos.push(`${m.nome}: distância estimada (linha reta × tortuosidade).`)
