@@ -52,7 +52,9 @@
         -22.888858
       ],
       "origem": "osm",
-      "ativo": true
+      "ativo": true,
+      "tipo": "nao_classificado",
+      "situacao": "mapeado"
     },
     {
       "id": "node/12453514155",
@@ -63,7 +65,9 @@
         -22.891456
       ],
       "origem": "osm",
-      "ativo": true
+      "ativo": true,
+      "tipo": "nao_classificado",
+      "situacao": "mapeado"
     },
     {
       "id": "way/238275205",
@@ -74,7 +78,9 @@
         -22.923197
       ],
       "origem": "osm",
-      "ativo": true
+      "ativo": true,
+      "tipo": "nao_classificado",
+      "situacao": "mapeado"
     },
     {
       "id": "way/1308926200",
@@ -85,7 +91,9 @@
         -22.890285
       ],
       "origem": "osm",
-      "ativo": true
+      "ativo": true,
+      "tipo": "nao_classificado",
+      "situacao": "mapeado"
     },
     {
       "id": "node/3695986174",
@@ -96,7 +104,9 @@
         -22.903449
       ],
       "origem": "osm",
-      "ativo": true
+      "ativo": true,
+      "tipo": "nao_classificado",
+      "situacao": "mapeado"
     },
     {
       "id": "node/5092147280",
@@ -107,7 +117,9 @@
         -22.906953
       ],
       "origem": "osm",
-      "ativo": true
+      "ativo": true,
+      "tipo": "nao_classificado",
+      "situacao": "mapeado"
     },
     {
       "id": "way/228765389",
@@ -118,7 +130,9 @@
         -22.877645
       ],
       "origem": "osm",
-      "ativo": true
+      "ativo": true,
+      "tipo": "nao_classificado",
+      "situacao": "mapeado"
     },
     {
       "id": "node/12453508850",
@@ -129,9 +143,13 @@
         -22.908145
       ],
       "origem": "osm",
-      "ativo": true
+      "ativo": true,
+      "tipo": "nao_classificado",
+      "situacao": "mapeado"
     }
   ],
   "rotas": {},
-  "resultados": {}
+  "resultados": {},
+  "transporte": {},
+  "cenarios": {}
 }

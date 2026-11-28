@@ -12,9 +12,25 @@ export type Lote = {
   centro: Position // [longitude, latitude]
 }
 
+export type ModoTransporte = 'legado' | 'rodoviario' | 'ferroviario' | 'hidroviario' | 'cabotagem'
+export type ConfigTransporte = {
+  modo: ModoTransporte
+  veiculo: string
+  energia: 'diesel' | 'eletrico' | 'gnv' | 'biometano'
+  cargaT: number | null
+  distanciaKm: number | null
+  grupo: 'cg' | 'gsna' | 'gsa' | 'gl'
+  restricao: 'baixa' | 'media' | 'alta'
+  retorno: 'agregado' | '0' | '33' | '100'
+  aceitarCenario: boolean
+}
+export type Transportes = Record<string, ConfigTransporte>
+
 export type Edificio = {
   areaConstruidaM2: number
   volumeTerraM3: number
+  tipologia?: 'casa_terrea' | 'sobrado' | 'multifamiliar'
+  quantitativos?: Record<string, number>
 }
 
 export type Ponto = {
@@ -22,6 +38,8 @@ export type Ponto = {
   nome: string | null
   categoria: IdCategoria
   coordenadas: Position // [longitude, latitude]
+  tipo?: 'fabrica' | 'distribuidor' | 'revenda' | 'nao_classificado'
+  situacao?: 'mapeado' | 'cadastrado'
   origem: 'osm' | 'usuario'
   ativo: boolean
 }
@@ -42,6 +60,8 @@ export type DetalheMaterial = {
   distanciaKm: number | null
   estimada: boolean
   substituicao: boolean // usou a categoria geral no lugar da específica
+  transporte?: string
+  distanciaInformada?: boolean
   kgCO2e: number | null // null: pendente
 }
 
@@ -61,5 +81,7 @@ export type Terreno = {
   edificio: Edificio
   pontos: Ponto[]
   rotas: Partial<Record<IdCategoria, Rota>>
+  transporte?: Transportes
+  cenarios?: Record<string, Transportes>
   resultados: Partial<Record<IdSistema, ResultadoSistema>>
 }

@@ -8,7 +8,7 @@ import { SISTEMAS } from './carbono/sistemas'
 import { INSTRUCAO_INICIAL, NOME_APP } from './compartilhado/app'
 import { CATEGORIA_POR_ID } from './compartilhado/categorias'
 import { type Fator, FATORES } from './compartilhado/fatores'
-import type { Edificio, IdCategoria, IdSistema, Rota } from './compartilhado/terreno'
+import type { Edificio, IdCategoria, IdSistema, Rota, Transportes } from './compartilhado/terreno'
 import {
   type BaseFornecedores,
   carregarBase,
@@ -43,7 +43,11 @@ function baixarArquivo(nome: string, conteudo: string) {
   URL.revokeObjectURL(url)
 }
 
+import { PainelTransporte } from './carbono/PainelTransporte'
+const MATERIAIS_TRANSPORTE = [...new Map(SISTEMAS.flatMap(s=>s.materiais).map(m=>[m.id,{id:m.id,nome:m.nome}])).values()]
+const CONFIGURACOES_TRANSPORTE = [...MATERIAIS_TRANSPORTE,...MATERIAIS_TRANSPORTE.map(m=>({id:'residuo:'+m.id,nome:'Resíduo — '+m.nome})),{id:'solo',nome:'Solo escavado'}]
 function App() {
+  const [transportes,setTransportes]=useState<Transportes>({})
   const mapa = useRef<ControleMapa>(null)
   const [lote, setLote] = useState<Lote | null>(null)
   const [desenhando, setDesenhando] = useState(false)
@@ -97,15 +101,15 @@ function App() {
   // F5: recalcula quando mudam lote, área, volume de terra, raio, pontos ativos ou fornecedores próprios
   // (tudo isso chega aqui pelas rotas e pelo edifício).
   const resultados = useMemo(
-    () => (lote ? SISTEMAS.map((s) => calcularSistema(s, edificio, rotas, FATORES)) : []),
-    [lote, edificio, rotas],
+    () => (lote ? SISTEMAS.map((s) => calcularSistema(s, edificio, rotas, FATORES, transportes)) : []),
+    [lote, edificio, rotas, transportes],
   )
   const premissas = useMemo(
     () => (lote ? montarPremissas(SISTEMAS, resultados, FATORES, rotas, edificio.volumeTerraM3) : []),
     [lote, resultados, rotas, edificio.volumeTerraM3],
   )
   const haNaoVerificados =
-    fatoresNaoVerificados(FATORES as unknown as Record<string, Fator>, SISTEMAS).length > 0
+    fatoresNaoVerificados(Object.fromEntries(Object.entries(FATORES).filter(([k])=>k!=='veiculos')) as Record<string,Fator>, SISTEMAS).length > 0
 
   const rotasNoMapa = useMemo(() => {
     const pesos = resultados.map((r) => ({ pesos: pesoPorPonto(r), total: totalA4A5(r) }))
@@ -113,7 +117,7 @@ function App() {
       const ponto = pontos.find((p) => p.id === r.pontoId)
       if (!r.geometria || !ponto) return []
       const peso = SISTEMAS.map((s, i) => {
-        const { pesos: porPonto, total } = pesos[i]
+        const { pesos: porPonto, total } = pesos[i] ?? { pesos: new Map<string,number>(), total: null }
         const kg = porPonto.get(r.pontoId)
         if (!kg || !total) return null
         return `${s.nome} ${((kg / total) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}%`
@@ -234,6 +238,7 @@ function App() {
           salvouNoNavegador={salvouNoNavegador}
         />
 
+        <PainelTransporte materiais={CONFIGURACOES_TRANSPORTE} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
         <PainelResultado
           temLote={lote !== null}
           sistemas={SISTEMAS}

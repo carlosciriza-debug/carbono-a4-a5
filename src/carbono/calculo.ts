@@ -3,6 +3,9 @@
 import type { Fator } from '../compartilhado/fatores'
 import type { DetalheMaterial, Edificio, IdCategoria, IdSistema, ResultadoSistema, Rota } from '../compartilhado/terreno'
 
+import { calcularTransporte } from './transporte'
+import type { Transportes } from '../compartilhado/terreno'
+
 export type Material = {
   id: string
   nome: string
@@ -57,6 +60,7 @@ export function calcularSistema(
   edificio: Edificio,
   rotas: Rotas,
   fatores: FatoresCalculo,
+  transportes: Transportes = {},
 ): ResultadoSistema {
   const detalhamento: DetalheMaterial[] = []
   const pendencias: string[] = []
@@ -82,8 +86,11 @@ export function calcularSistema(
 
     // A4
     const origem = rotaDoMaterial(m.categoria, rotas)
-    if (!origem) pendencias.push(`${m.nome}: nenhum fornecedor ativo no raio.`)
-    else if (massa !== null) {
+    const a4t = calcularTransporte(transportes[m.id], massa, origem?.rota ?? null, caminhao, retorno)
+    if (a4t.kg === null && massa !== null) pendencias.push(m.nome + ': transporte A4 pendente — ' + a4t.info.motivo)
+    if (a4t.modo !== 'legado') avisos.push(m.nome + ': ' + a4t.info.motivo)
+    if (!origem && !a4t.manual) pendencias.push(`${m.nome}: nenhum fornecedor ativo no raio.`)
+    else if (origem && !a4t.manual && massa !== null) {
       // Só avisa sobre o que de fato entrou na soma.
       if (origem.substituicao) avisos.push(`${m.nome}: usado o fornecedor geral mais próximo, por falta de um específico.`)
       if (origem.rota.estimada) avisos.push(`${m.nome}: distância estimada (linha reta × tortuosidade).`)
@@ -93,33 +100,31 @@ export function calcularSistema(
       material: m.nome,
       categoria: m.categoria,
       massaT: massa,
-      pontoId: origem?.rota.pontoId ?? null,
-      distanciaKm: origem?.rota.distanciaKm ?? null,
-      estimada: origem?.rota.estimada ?? false,
-      substituicao: origem?.substituicao ?? false,
-      kgCO2e:
-        massa !== null && origem && transporteDefinido
-          ? emissaoTransporte(massa, origem.rota.distanciaKm, caminhao!, retorno!)
-          : null,
+      pontoId: a4t.manual ? null : origem?.rota.pontoId ?? null,
+      distanciaKm: a4t.distancia,
+      estimada: !a4t.manual && (origem?.rota.estimada ?? false),
+      substituicao: !a4t.manual && (origem?.substituicao ?? false),
+      distanciaInformada: a4t.manual, transporte: a4t.modo,
+      kgCO2e: a4t.kg,
     })
 
     // A5 resíduos
     const perda = m.perda.valor
     if (perda === null) pendencias.push(`${m.nome}: percentual de perda sem fonte.`)
     const massaResiduo = massa !== null && perda !== null ? massa * perda : null
+    const a5t = calcularTransporte(transportes['residuo:'+m.id], massaResiduo, destino, caminhao, retorno)
+    if(a5t.kg===null && massaResiduo!==null) pendencias.push(m.nome + ': transporte A5 pendente — ' + a5t.info.motivo)
+    if(a5t.modo!=='legado') avisos.push('Resíduo '+m.nome+': '+a5t.info.motivo)
     detalhamento.push({
       modulo: 'A5 resíduos',
       material: m.nome,
       categoria: 'residuos',
       massaT: massaResiduo,
-      pontoId: destino?.pontoId ?? null,
-      distanciaKm: destino?.distanciaKm ?? null,
-      estimada: destino?.estimada ?? false,
-      substituicao: false,
-      kgCO2e:
-        massaResiduo !== null && destino && transporteDefinido
-          ? emissaoTransporte(massaResiduo, destino.distanciaKm, caminhao!, retorno!)
-          : null,
+      pontoId: a5t.manual ? null : destino?.pontoId ?? null,
+      distanciaKm: a5t.distancia,
+      estimada: !a5t.manual && (destino?.estimada ?? false),
+      substituicao: false, distanciaInformada: a5t.manual, transporte: a5t.modo,
+      kgCO2e: a5t.kg,
     })
   }
 
@@ -133,10 +138,9 @@ export function calcularSistema(
     if (densidade === null) pendencias.push('Movimento de terra: densidade do solo sem fonte.')
     const parcelaEscavacao = escavacao === null ? null : volume * escavacao
     const massaSolo = densidade === null ? null : volume * densidade
-    const parcelaTransporte =
-      massaSolo !== null && destino && transporteDefinido
-        ? emissaoTransporte(massaSolo, destino.distanciaKm, caminhao!, retorno!)
-        : null
+    const terraT = calcularTransporte(transportes.solo, massaSolo, destino, caminhao, retorno)
+    const parcelaTransporte = terraT.kg
+    if(terraT.modo!=='legado') avisos.push('Solo: '+terraT.info.motivo)
     a5Terra = parcelaEscavacao !== null && parcelaTransporte !== null ? parcelaEscavacao + parcelaTransporte : null
     if (a5Terra === null) pendencias.push('Movimento de terra: parcela pendente.')
     detalhamento.push({
@@ -144,10 +148,10 @@ export function calcularSistema(
       material: 'Solo escavado',
       categoria: 'residuos',
       massaT: massaSolo,
-      pontoId: destino?.pontoId ?? null,
-      distanciaKm: destino?.distanciaKm ?? null,
-      estimada: destino?.estimada ?? false,
-      substituicao: false,
+      pontoId: terraT.manual ? null : destino?.pontoId ?? null,
+      distanciaKm: terraT.distancia,
+      estimada: !terraT.manual && (destino?.estimada ?? false),
+      substituicao: false, distanciaInformada: terraT.manual, transporte: terraT.modo,
       kgCO2e: a5Terra,
     })
   }
