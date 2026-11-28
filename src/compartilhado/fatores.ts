@@ -8,10 +8,12 @@ export type Fator = {
   ano: number | null
   verificado: boolean
   citacao?: string // forma curta, para a interface
+  pagina?: string
   nota?: string
 }
 
 export type Fatores = {
+  veiculos: Record<string, Fator>
   caminhao: Fator // kgCO2 por t·km
   retornoVazio: Fator // multiplicador da distância
   tortuosidade: Fator // km estrada / km linha reta

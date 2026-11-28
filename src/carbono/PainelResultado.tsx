@@ -120,15 +120,15 @@ export function PainelResultado(props: Props) {
                   <tr key={k}>
                     <td>{d.modulo}</td>
                     <td>
-                      {d.material}
+                      {d.material}{d.transporte && <small> · {d.transporte}</small>}
                       {d.substituicao && <span className="selo">geral</span>}
                     </td>
                     <td className="num">{formatarT(d.massaT)}</td>
-                    <td>{nomePonto(d.pontoId)}</td>
+                    <td>{d.distanciaInformada ? 'Trecho informado' : nomePonto(d.pontoId)}</td>
                     <td className="num">
                       {d.distanciaKm === null
                         ? '—'
-                        : `${d.estimada ? '≈ ' : ''}${d.distanciaKm.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`}
+                        : `${d.distanciaInformada ? 'informada: ' : d.estimada ? '≈ ' : ''}${d.distanciaKm.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`}
                     </td>
                     <td className={d.kgCO2e === null ? 'num pendente' : 'num'}>
                       {d.kgCO2e === null ? 'pendente' : formatarCarbono(emUnidade(d.kgCO2e, unidade, area), unidade)}

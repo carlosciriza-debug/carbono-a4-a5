@@ -78,7 +78,7 @@ export function montarPremissas(
       })
     }
   }
-  const avisos = new Set(resultados.flatMap((r) => r.avisos.filter((a) => a.includes('fornecedor geral'))))
+  const avisos = new Set(resultados.flatMap((r) => r.avisos))
   for (const a of avisos) lista.push({ tipo: 'estimado', texto: a })
 
   resultados.forEach((r, i) => {
@@ -91,7 +91,7 @@ export function montarPremissas(
   lista.push({ tipo: 'escopo', texto: 'Consumo de energia do canteiro não entra nesta versão do A5.' })
   lista.push({
     tipo: 'escopo',
-    texto: 'O fator do caminhão e a referência de A1–A3 do concreto contam só CO₂ (sem CH₄ e N₂O); os resultados são mostrados em kgCO₂e.',
+    texto: 'O fator legado do caminhão e a referência A1–A3 do concreto contam só CO₂; os cenários F10 usam WTW/Well-to-Wake. Resultados com fronteiras mistas não são diretamente comparáveis.',
   })
   lista.push({
     tipo: 'escopo',
