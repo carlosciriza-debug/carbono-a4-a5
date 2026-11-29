@@ -90,7 +90,7 @@ describe('casos especiais', () => {
 
   it('distância estimada entra no cálculo com aviso', () => {
     const r = calcularSistema(sistema, edificio, { ...rotas, concreto: rota('c', 20, true) }, fatores)
-    expect(r.a4KgCO2e).toBeCloseTo(3075, 9)
+    expect(r.subtotais!.find(x=>x.modulo==='A4'&&x.unidade==='kgCO2')!.valor).toBeCloseTo(3232.5,9)
     expect(r.detalhamento[0].estimada).toBe(true)
     expect(r.avisos).toContain('Concreto: distância estimada (linha reta × tortuosidade).')
   })
