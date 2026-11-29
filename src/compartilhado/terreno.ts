@@ -18,6 +18,8 @@ export type ConfigTransporte = {
   veiculo: string
   energia: 'diesel' | 'eletrico' | 'gnv' | 'biometano'
   cargaT: number | null
+  volumeUtilM3?: number | null
+  densidadeCargaTM3?: number | null
   distanciaKm: number | null
   grupo: 'cg' | 'gsna' | 'gsa' | 'gl'
   restricao: 'baixa' | 'media' | 'alta'
@@ -61,6 +63,8 @@ export type DetalheMaterial = {
   estimada: boolean
   substituicao: boolean // usou a categoria geral no lugar da específica
   transporte?: string
+  viagens?: number | null
+  unidadeEmissao?: 'kgCO2' | 'kgCO2e' | 'mista'
   distanciaInformada?: boolean
   kgCO2e: number | null // null: pendente
 }

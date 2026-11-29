@@ -31,6 +31,7 @@ export function PainelResultado(props: Props) {
   const { temLote, sistemas, resultados, edificio, destaque, pontos, premissas } = props
   const [unidade, setUnidade] = useState<Unidade>('total')
   const area = edificio.areaConstruidaM2
+  const comparavel=false // Inventários parciais e referências CO2/WTW não harmonizados.
   const nomePonto = (id: string | null) => (id ? (pontos.find((p) => p.id === id)?.nome ?? 'Sem nome') : '—')
   const iTabela = Math.max(0, sistemas.findIndex((s) => s.id === destaque))
   const sistemaTabela = sistemas[iTabela]
@@ -52,15 +53,15 @@ export function PainelResultado(props: Props) {
         <>
           <div className="alternar-unidade" role="group" aria-label="Unidade">
             <button type="button" className={unidade === 'total' ? 'ativo' : ''} onClick={() => setUnidade('total')}>
-              kgCO₂e
+              kg (ver unidade)
             </button>
             <button type="button" className={unidade === 'porM2' ? 'ativo' : ''} onClick={() => setUnidade('porM2')}>
-              kgCO₂e/m²
+              kg/m² (ver unidade)
             </button>
           </div>
 
           <h3 className="subtitulo">A4 e A5 por sistema</h3>
-          <GraficoA4A5 sistemas={sistemas} resultados={resultados} unidade={unidade} areaM2={area} destaque={destaque} />
+          {comparavel ? <GraficoA4A5 sistemas={sistemas} resultados={resultados} unidade={unidade} areaM2={area} destaque={destaque} /> : <p className="dica">Comparação suspensa: inventários e fronteiras não harmonizados. Consulte as parcelas abaixo.</p>}
           <ul className="legenda">
             {(['concreto', 'aco', 'madeira'] as IdCategoria[]).map((c) => (
               <li key={c}>
@@ -77,7 +78,7 @@ export function PainelResultado(props: Props) {
           <p className="dica">* parcial: alguma parcela está pendente (ver premissas).</p>
 
           <h3 className="subtitulo">Escala: A4 + A5 frente a A1–A3</h3>
-          <GraficoEscala sistemas={sistemas} resultados={resultados} unidade={unidade} areaM2={area} destaque={destaque} />
+          {comparavel ? <GraficoEscala sistemas={sistemas} resultados={resultados} unidade={unidade} areaM2={area} destaque={destaque} /> : <p className="dica">Referência A1–A3 em CO₂, sem comparação percentual com WTW.</p>}
           <ul className="legenda">
             <li>
               <span className="amostra" style={{ background: 'var(--texto)' }} /> A4 + A5 (calculado)
@@ -93,7 +94,7 @@ export function PainelResultado(props: Props) {
               return (
                 <li key={s.id}>
                   {s.nome}:{' '}
-                  {calc !== null && ref
+                  {comparavel && calc !== null && ref
                     ? `A4 + A5 = ${((calc / ref) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% da referência de A1–A3 (${sistemas[i].referenciaA1A3.citacao})`
                     : 'sem comparação (valor pendente)'}
                 </li>
@@ -120,7 +121,7 @@ export function PainelResultado(props: Props) {
                   <tr key={k}>
                     <td>{d.modulo}</td>
                     <td>
-                      {d.material}{d.transporte && <small> · {d.transporte}</small>}
+                      {d.material}{d.viagens!=null&&<small> · {d.viagens} viagens</small>}{d.transporte && <small> · {d.transporte}</small>}
                       {d.substituicao && <span className="selo">geral</span>}
                     </td>
                     <td className="num">{formatarT(d.massaT)}</td>
@@ -131,7 +132,7 @@ export function PainelResultado(props: Props) {
                         : `${d.distanciaInformada ? 'informada: ' : d.estimada ? '≈ ' : ''}${d.distanciaKm.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`}
                     </td>
                     <td className={d.kgCO2e === null ? 'num pendente' : 'num'}>
-                      {d.kgCO2e === null ? 'pendente' : formatarCarbono(emUnidade(d.kgCO2e, unidade, area), unidade)}
+                      {d.kgCO2e === null ? 'pendente' : d.unidadeEmissao==='mista'?'pendente — fronteiras distintas':formatarCarbono(emUnidade(d.kgCO2e, unidade, area), unidade).replace('kgCO₂e',d.unidadeEmissao==='kgCO2'?'kgCO₂':'kgCO₂e')}
                     </td>
                   </tr>
                 ))}

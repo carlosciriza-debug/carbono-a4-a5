@@ -105,7 +105,7 @@ export function calcularSistema(
       estimada: !a4t.manual && (origem?.rota.estimada ?? false),
       substituicao: !a4t.manual && (origem?.substituicao ?? false),
       distanciaInformada: a4t.manual, transporte: a4t.modo,
-      kgCO2e: a4t.kg,
+      kgCO2e: a4t.kg, unidadeEmissao:a4t.unidade, viagens:a4t.viagens,
     })
 
     // A5 resíduos
@@ -124,7 +124,7 @@ export function calcularSistema(
       distanciaKm: a5t.distancia,
       estimada: !a5t.manual && (destino?.estimada ?? false),
       substituicao: false, distanciaInformada: a5t.manual, transporte: a5t.modo,
-      kgCO2e: a5t.kg,
+      kgCO2e: a5t.kg, unidadeEmissao:a5t.unidade, viagens:a5t.viagens,
     })
   }
 
@@ -141,7 +141,7 @@ export function calcularSistema(
     const terraT = calcularTransporte(transportes.solo, massaSolo, destino, caminhao, retorno)
     const parcelaTransporte = terraT.kg
     if(terraT.modo!=='legado') avisos.push('Solo: '+terraT.info.motivo)
-    a5Terra = parcelaEscavacao !== null && parcelaTransporte !== null ? parcelaEscavacao + parcelaTransporte : null
+    a5Terra = parcelaEscavacao !== null && parcelaTransporte !== null  ? parcelaEscavacao + parcelaTransporte : null
     if (a5Terra === null) pendencias.push('Movimento de terra: parcela pendente.')
     detalhamento.push({
       modulo: 'A5 terra',
@@ -152,12 +152,13 @@ export function calcularSistema(
       distanciaKm: terraT.distancia,
       estimada: !terraT.manual && (destino?.estimada ?? false),
       substituicao: false, distanciaInformada: terraT.manual, transporte: terraT.modo,
-      kgCO2e: a5Terra,
+      kgCO2e: a5Terra, unidadeEmissao:terraT.unidade==='kgCO2'?'mista':'kgCO2e', viagens:terraT.viagens,
     })
   }
 
-  const a4 = soma(detalhamento.filter((d) => d.modulo === 'A4').map((d) => d.kgCO2e))
-  const a5Residuos = soma(detalhamento.filter((d) => d.modulo === 'A5 resíduos').map((d) => d.kgCO2e))
+  const subtotal=(modulo:DetalheMaterial['modulo'])=>{const ds=detalhamento.filter(d=>d.modulo===modulo&&d.kgCO2e!==null);const unidades=new Set(ds.filter(d=>d.kgCO2e!==0).map(d=>d.unidadeEmissao));if(unidades.size>1||unidades.has('mista')){pendencias.push(modulo+': unidades incompatíveis; consulte parcelas separadas.');return null}return soma(ds.map(d=>d.kgCO2e))}
+  const a4 = subtotal('A4')
+  const a5Residuos = subtotal('A5 resíduos')
   // Sem movimento de terra, o zero da terra não é uma parcela calculada: A5 depende só dos resíduos.
   const a5 = volume > 0 ? soma([a5Residuos, a5Terra]) : a5Residuos
   const referencia = sistema.referenciaA1A3.valor
