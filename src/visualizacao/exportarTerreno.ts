@@ -4,31 +4,22 @@ import type { RotaNoMapa } from '../geometria/Mapa'
 import type { ContextoOSM } from './osmContexto'
 import { areaAnel, poligonoNoRaio, projecaoLocal, recortarLinha, type XY } from './recorteTerreno'
 import { criarZip } from './zipTerreno'
+import { cabecalhoDXF, objetosDXF } from './estruturaDXF'
 
 export const CAMADAS = ['LOTE', 'EDIFICACOES', 'VIAS', 'ROTAS'] as const
 export type Camada = typeof CAMADAS[number]
 type Feicoes = Record<Camada, Feature<Geometry>[]>
 
-function dxf(feicoes: Feicoes, projetar: (p: Position) => XY): string {
+export function dxf(feicoes: Feicoes, projetar: (p: Position) => XY): string {
   const pares: string[] = []
   const p = (codigo: number, valor: string | number) => pares.push(String(codigo), String(valor))
-  p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1015')
-  p(9, '$INSUNITS'); p(70, 6); p(9, '$MEASUREMENT'); p(70, 1); p(0, 'ENDSEC')
-  p(0, 'SECTION'); p(2, 'TABLES')
-  p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 1)
-  p(0, 'LTYPE'); p(100, 'AcDbSymbolTableRecord'); p(100, 'AcDbLinetypeTableRecord'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0)
-  p(0, 'ENDTAB')
-  p(0, 'TABLE'); p(2, 'LAYER'); p(70, 5)
-  for (const [nome, cor] of [['0', 7], ['LOTE', 2], ['EDIFICACOES', 8], ['VIAS', 9], ['ROTAS', 1]] as const) {
-    p(0, 'LAYER'); p(100, 'AcDbSymbolTableRecord'); p(100, 'AcDbLayerTableRecord'); p(2, nome); p(70, 0); p(62, cor); p(6, 'CONTINUOUS')
-  }
-  p(0, 'ENDTAB'); p(0, 'ENDSEC'); p(0, 'SECTION'); p(2, 'ENTITIES')
+  cabecalhoDXF(p)
   let handle = 256
   function linha(camada: Camada, ps: Position[], fechar: boolean) {
     const xy = ps.map(projetar)
     if (fechar && xy.length > 1 && Math.hypot(xy[0][0] - xy[xy.length - 1][0], xy[0][1] - xy[xy.length - 1][1]) < 1e-6) xy.pop()
     if (xy.length < (fechar ? 3 : 2)) return
-    p(0, 'LWPOLYLINE'); p(5, (handle++).toString(16).toUpperCase()); p(100, 'AcDbEntity'); p(8, camada)
+    p(0, 'LWPOLYLINE'); p(5, (handle++).toString(16).toUpperCase()); p(330, '17'); p(100, 'AcDbEntity'); p(8, camada)
     p(100, 'AcDbPolyline'); p(90, xy.length); p(70, fechar ? 1 : 0)
     for (const [x, y] of xy) { p(10, x.toFixed(6)); p(20, y.toFixed(6)) }
   }
@@ -39,7 +30,8 @@ function dxf(feicoes: Feicoes, projetar: (p: Position) => XY): string {
     else if (g.type === 'LineString') linha(camada, g.coordinates, false)
     else if (g.type === 'MultiLineString') g.coordinates.forEach(a => linha(camada, a, false))
   }
-  p(0, 'ENDSEC'); p(0, 'EOF')
+  objetosDXF(p)
+  pares[pares.indexOf('HANDSEED_PLACEHOLDER')] = handle.toString(16).toUpperCase()
   return pares.join('\r\n') + '\r\n'
 }
 
@@ -115,12 +107,12 @@ export function montarExportacao(lote: Lote, raio: number, contexto: ContextoOSM
   return { arquivos, areaCAD, erroArea, contagem, avisos, feicoes }
 }
 
-export function baixarExportacao(arquivos: Record<string, string>, nome = 'carbonroute-terreno-2d.zip') {
+export function baixarExportacao(arquivos: Record<string, string>) {
   const bytes = criarZip(arquivos)
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = nome
+  a.download = 'carbonroute-terreno-2d.zip'
   document.body.append(a)
   a.click()
   a.remove()
