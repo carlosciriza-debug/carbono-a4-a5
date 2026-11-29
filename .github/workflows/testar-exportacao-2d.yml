@@ -17,5 +17,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install ezdxf==1.4.4
       - run: npm test
+        env:
+          DXF_TEST_FILE: /tmp/carbonroute-test.dxf
+      - run: python scripts/verificar-dxf.py /tmp/carbonroute-test.dxf
       - run: npm run build -- --base=./

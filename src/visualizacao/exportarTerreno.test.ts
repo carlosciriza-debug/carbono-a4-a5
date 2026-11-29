@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Feature, Polygon } from 'geojson'
 import { calcularLote } from '../geometria/lote'
@@ -29,6 +30,7 @@ describe('F16 — exportação 2D', () => {
   })
   it('exporta quatro camadas, DXF métrico e área dentro de 1%', () => {
     const r = montarExportacao(lote,100,{edificios:[],vias:[],avisos:[],dataOSM:null},[])
+    if (process.env.DXF_TEST_FILE) writeFileSync(process.env.DXF_TEST_FILE, r.arquivos['terreno.dxf'])
     expect(r.erroArea).toBeLessThan(1)
     expect(r.areaCAD).toBeCloseTo(400, 3)
     expect(r.arquivos['terreno.dxf']).toContain('$INSUNITS\r\n70\r\n6')
