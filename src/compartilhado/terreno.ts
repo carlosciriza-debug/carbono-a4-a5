@@ -54,10 +54,13 @@ export type Rota = {
 }
 
 export type DetalheMaterial = {
-  modulo: 'A4' | 'A5 resíduos' | 'A5 terra'
+  modulo: 'A4' | 'A5 resíduos' | 'A5 terra' | 'A5 escavação'
   material: string
   categoria: IdCategoria // cor da barra: categoria do material (A4) ou destino de resíduos (A5)
   massaT: number | null
+  massaLiquidaT?: number | null
+  massaEntregueT?: number | null
+  massaResiduoT?: number | null
   pontoId: string | null
   distanciaKm: number | null
   estimada: boolean
@@ -70,6 +73,8 @@ export type DetalheMaterial = {
 }
 
 export type ResultadoSistema = {
+  subtotais?: { modulo: 'A4' | 'A5'; unidade: 'kgCO2' | 'kgCO2e'; valor: number | null }[]
+  referenciaA1A3KgCO2?: number | null
   a4KgCO2e: number | null // soma das parcelas calculadas; null se nenhuma pôde ser calculada
   a5KgCO2e: number | null
   a5ResiduosKgCO2e: number | null

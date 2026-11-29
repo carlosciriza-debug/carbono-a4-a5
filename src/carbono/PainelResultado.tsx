@@ -60,7 +60,8 @@ export function PainelResultado(props: Props) {
             </button>
           </div>
 
-          <h3 className="subtitulo">A4 e A5 por sistema</h3>
+          <h3 className="subtitulo">Subtotais parciais por sistema (sem ranking)</h3>
+          {sistemas.map((s,i)=><details key={s.id} open={s.id===sistemaTabela.id}><summary>{s.nome}</summary>{resultados[i].subtotais?.map(v=><p key={v.modulo+v.unidade}>{v.modulo} · {v.unidade}: {v.valor===null?'pendente / não calculado':formatarCarbono(emUnidade(v.valor,unidade,area),unidade).replace('kgCO₂e',v.unidade==='kgCO2'?'kgCO₂':'kgCO₂e')}</p>)}<p>Referência A1–A3 (CO₂, não calculada): {resultados[i].referenciaA1A3KgCO2==null?'pendente':formatarCarbono(emUnidade(resultados[i].referenciaA1A3KgCO2!,unidade,area),unidade).replace('kgCO₂e','kgCO₂')}</p></details>)}
           {comparavel ? <GraficoA4A5 sistemas={sistemas} resultados={resultados} unidade={unidade} areaM2={area} destaque={destaque} /> : <p className="dica">Comparação suspensa: inventários e fronteiras não harmonizados. Consulte as parcelas abaixo.</p>}
           <ul className="legenda">
             {(['concreto', 'aco', 'madeira'] as IdCategoria[]).map((c) => (
@@ -124,7 +125,7 @@ export function PainelResultado(props: Props) {
                       {d.material}{d.viagens!=null&&<small> · {d.viagens} viagens</small>}{d.transporte && <small> · {d.transporte}</small>}
                       {d.substituicao && <span className="selo">geral</span>}
                     </td>
-                    <td className="num">{formatarT(d.massaT)}</td>
+                    <td className="num">{formatarT(d.massaT)}{d.modulo==='A4'&&<small> · líquida {formatarT(d.massaLiquidaT??null)} · resíduo {formatarT(d.massaResiduoT??null)}</small>}</td>
                     <td>{d.distanciaInformada ? 'Trecho informado' : nomePonto(d.pontoId)}</td>
                     <td className="num">
                       {d.distanciaKm === null

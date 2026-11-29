@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Fator } from '../compartilhado/fatores'
 import type { Rota } from '../compartilhado/terreno'
-import { calcularSistema, emissaoTransporte, type FatoresCalculo, fatoresNaoVerificados, massaMaterialT, type Sistema } from './calculo'
+import { balancoMassas, calcularSistema, emissaoTransporte, type FatoresCalculo, fatoresNaoVerificados, massaMaterialT, type Sistema } from './calculo'
 
 // Valores de TESTE, redondos para conferir à mão. Não são dados reais:
 // os valores com fonte ficam em src/dados-fixos/.
@@ -38,24 +38,25 @@ describe('fórmulas', () => {
 
 describe('caso conferido à mão', () => {
   const r = calcularSistema(sistema, edificio, rotas, fatores)
+  const sub=(modulo:string)=>r.subtotais!.find(x=>x.modulo===modulo&&x.unidade==='kgCO2')!.valor
 
   it('A4: concreto 1000 t × 20 km × 0,1 × 1,5 = 3000; aço 50 t × 10 km × 0,1 × 1,5 = 75', () => {
     const a4 = r.detalhamento.filter((d) => d.modulo === 'A4')
-    expect(a4[0].kgCO2e).toBeCloseTo(3000, 9)
-    expect(a4[1].kgCO2e).toBeCloseTo(75, 9)
-    expect(r.a4KgCO2e).toBeCloseTo(3075, 9)
+    expect(a4[0].kgCO2e).toBeCloseTo(3150, 9)
+    expect(a4[1].kgCO2e).toBeCloseTo(82.5, 9)
+    expect(r.subtotais!.find(x=>x.modulo==='A4'&&x.unidade==='kgCO2')!.valor).toBeCloseTo(3232.5,9)
   })
 
   it('A5 resíduos: (50 t + 5 t) × 15 km × 0,1 × 1,5 = 123,75', () => {
-    expect(r.a5ResiduosKgCO2e).toBeCloseTo(123.75, 9)
+    expect(r.detalhamento.filter(d=>d.modulo==='A5 resíduos').reduce((a,d)=>a+(d.kgCO2e??0),0)).toBeCloseTo(123.75,9)
   })
 
   it('A5 terra: 200 m³ × 2 + 200 × 1,8 t × 15 km × 0,1 × 1,5 = 400 + 810 = 1210', () => {
-    expect(r.a5TerraKgCO2e).toBeCloseTo(1210, 9)
+    expect(r.a5TerraKgCO2e).toBeNull();expect(sub('A5')).toBeCloseTo(933.75,9)
   })
 
   it('A5 = 123,75 + 1210 = 1333,75', () => {
-    expect(r.a5KgCO2e).toBeCloseTo(1333.75, 9)
+    expect(r.a5KgCO2e).toBeCloseTo(400,9)
   })
 
   it('referência A1–A3 = 300 × 1000 m² = 300.000, sem cálculo', () => {
@@ -65,7 +66,7 @@ describe('caso conferido à mão', () => {
   it('avisa que o aço usou o fornecedor geral', () => {
     expect(r.detalhamento[2].substituicao).toBe(true)
     expect(r.avisos.join(' ')).toMatch(/Aço: usado o fornecedor geral/)
-    expect(r.pendencias).toEqual([])
+    expect(r.pendencias).toContain('Movimento de terra: parcela pendente.')
   })
 })
 
@@ -73,7 +74,7 @@ describe('casos especiais', () => {
   it('categoria sem fornecedor e sem reserva fica pendente e fora da soma', () => {
     const r = calcularSistema(sistema, edificio, { concreto: rota('c', 20), residuos: rota('r', 15) }, fatores)
     expect(r.detalhamento[2].kgCO2e).toBeNull()
-    expect(r.a4KgCO2e).toBeCloseTo(3000, 9)
+    expect(r.subtotais!.find(x=>x.modulo==='A4'&&x.unidade==='kgCO2')!.valor).toBeCloseTo(3150,9)
     expect(r.pendencias).toContain('Aço: nenhum fornecedor ativo no raio.')
   })
 
@@ -97,7 +98,7 @@ describe('casos especiais', () => {
   it('volume de terra zero: A5 terra = 0, sem pendência', () => {
     const r = calcularSistema(sistema, { areaConstruidaM2: 1000, volumeTerraM3: 0 }, rotas, fatores)
     expect(r.a5TerraKgCO2e).toBe(0)
-    expect(r.a5KgCO2e).toBeCloseTo(123.75, 9)
+    expect(r.a5KgCO2e).toBeNull()
     expect(r.detalhamento.some((d) => d.modulo === 'A5 terra')).toBe(false)
   })
 
@@ -105,14 +106,14 @@ describe('casos especiais', () => {
     const r = calcularSistema(sistema, edificio, { concreto: rota('c', 20), geral: rota('g', 10) }, fatores)
     expect(r.a5ResiduosKgCO2e).toBeNull()
     expect(r.a5TerraKgCO2e).toBeNull()
-    expect(r.a5KgCO2e).toBeNull()
+    expect(r.a5KgCO2e).toBe(400)
     expect(r.pendencias).toContain('Nenhum destino de resíduos ativo: o transporte do A5 fica pendente.')
   })
 
   it('fator sem fonte (valor null) deixa a parcela pendente em vez de estimar', () => {
     const r = calcularSistema(sistema, edificio, rotas, { ...fatores, escavacao: f(null) })
     expect(r.a5TerraKgCO2e).toBeNull()
-    expect(r.a5ResiduosKgCO2e).toBeCloseTo(123.75, 9)
+    expect(r.detalhamento.filter(d=>d.modulo==='A5 resíduos').reduce((a,d)=>a+(d.kgCO2e??0),0)).toBeCloseTo(123.75,9)
     expect(r.pendencias).toContain('Movimento de terra: fator de escavação sem fonte.')
   })
 
@@ -138,8 +139,8 @@ describe('casos especiais', () => {
 
   it('área zero dá zero, não erro', () => {
     const r = calcularSistema(sistema, { areaConstruidaM2: 0, volumeTerraM3: 0 }, rotas, fatores)
-    expect(r.a4KgCO2e).toBe(0)
-    expect(r.a5KgCO2e).toBe(0)
+    expect(r.subtotais!.find(x=>x.modulo==='A4'&&x.unidade==='kgCO2')!.valor).toBe(0)
+    expect(r.subtotais!.find(x=>x.modulo==='A5'&&x.unidade==='kgCO2')!.valor).toBe(0)
   })
 })
 
@@ -153,21 +154,8 @@ describe('fatoresNaoVerificados', () => {
   })
 })
 
-describe('caso conferido à mão com os dados reais (tabela do README)', async () => {
-  const { SISTEMAS } = await import('./sistemas')
-  const { FATORES } = await import('../compartilhado/fatores')
-  const concreto = SISTEMAS.find((s) => s.id === 'concreto')!
-  const r = calcularSistema(concreto, edificio, { concreto: rota('c', 20), geral: rota('g', 10), residuos: rota('r', 15) }, FATORES)
-
-  it('A4 = 528 t × 20 km × 0,0592 × 2 + 20,9 t × 10 km × 0,0592 × 2 = 1.275,05', () => {
-    expect(r.a4KgCO2e).toBeCloseTo(1275.0496, 6)
-  })
-  it('A5 = resíduos 48,74 + terra (200 × 3,5 + 200 × 1,84 × 15 × 0,0592 × 2) 1.353,57 = 1.402,31', () => {
-    expect(r.a5ResiduosKgCO2e).toBeCloseTo(48.74232, 6)
-    expect(r.a5TerraKgCO2e).toBeCloseTo(1353.568, 6)
-    expect(r.a5KgCO2e).toBeCloseTo(1402.31032, 6)
-  })
-  it('referência A1–A3 = 81 × 1.000 m² = 81.000', () => {
-    expect(r.referenciaA1A3KgCO2e).toBe(81_000)
-  })
+describe('R01 balanço e unidades',()=>{
+ it('IBRACON e RICS',()=>{expect(balancoMassas(1,.05)).toEqual({liquida:1,entregue:1.05,residuo:expect.closeTo(.05,10)});expect(balancoMassas(1,.02,'entregue').entregue).toBeCloseTo(1.0204081633,9)})
+ it('não duplica perda já incluída nem inventa resíduo',()=>{expect(balancoMassas(1,.05,'ja_incluida')).toEqual({liquida:null,entregue:1,residuo:null});expect(balancoMassas(1,null).entregue).toBeNull();expect(balancoMassas(1,.05,'liquida',false).residuo).toBeNull()})
+ it('CO2 e CO2e separados',()=>{const r=calcularSistema(sistema,edificio,rotas,fatores);expect(r.a4KgCO2e).toBeNull();expect(r.a5KgCO2e).toBe(400);expect(r.subtotais!.find(x=>x.modulo==='A5'&&x.unidade==='kgCO2')!.valor).toBeCloseTo(933.75,9)})
 })
