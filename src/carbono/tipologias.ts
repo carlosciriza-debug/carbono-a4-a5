@@ -30,4 +30,4 @@ export function sistemasTipologia(e:Edificio):Sistema[]{
  return {...s,materiais:[...materiais.values()],avisoInventario:'Quantitativo parcial — '+(c?.pendencias??'Selecione caso e área compatíveis.'),referenciaA1A3:c?.referencia&&area!==null?REGISTROS[c.referencia]:pendente('referência compatível indisponível'),areaReferenciaA1A3M2:area}
  })
 }
-export function massaPrevista(m:Material,e:Edificio){return m.massaPropriaKg??(m.intensidade.valor!==null&&m.areaReferenciaM2!=null?m.intensidade.valor*m.areaReferenciaM2:null)}
+export function massaPrevista(m:Material,_e:Edificio){return m.massaPropriaKg??(m.intensidade.valor!==null&&m.areaReferenciaM2!=null?m.intensidade.valor*m.areaReferenciaM2:null)}
