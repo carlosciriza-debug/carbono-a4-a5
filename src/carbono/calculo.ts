@@ -14,12 +14,17 @@ export type Material = {
   perda: Fator // fração
   basePerda?: 'liquida' | 'entregue' | 'ja_incluida' | 'desconhecida'
   excedenteResiduo?: boolean
+  massaPropriaKg?: number
+  areaReferenciaM2?: number | null
+  origemQuantidade?: string
 }
 
 export type Sistema = {
   id: IdSistema
   nome: string
   materiais: Material[]
+  areaReferenciaA1A3M2?: number | null
+  avisoInventario?: string
   referenciaA1A3: Fator // kgCO2e por m²
 }
 
@@ -77,6 +82,7 @@ export function calcularSistema(
   const pendencias: string[] = []
   const avisos: string[] = []
   const area = edificio.areaConstruidaM2
+  if(sistema.avisoInventario)pendencias.push(sistema.avisoInventario)
 
   const caminhao = fatores.caminhao.valor
   const retorno = fatores.retornoVazio.valor
@@ -92,8 +98,9 @@ export function calcularSistema(
   // ---------- A4 e resíduos do A5, material por material ----------
   for (const m of sistema.materiais) {
     const intensidade = m.intensidade.valor
-    const massa = intensidade === null ? null : massaMaterialT(area, intensidade)
-    if (intensidade === null) pendencias.push(`${m.nome}: massa por m² sem fonte.`)
+    const areaMaterial=m.areaReferenciaM2===undefined?area:m.areaReferenciaM2
+    const massa = m.massaPropriaKg!==undefined?m.massaPropriaKg/1000:intensidade===null||areaMaterial===null?null:massaMaterialT(areaMaterial,intensidade)
+    if (massa === null) pendencias.push(`${m.nome}: massa por m² sem fonte.`)
 
     const balanco=balancoMassas(massa,m.perda.valor,m.basePerda,m.excedenteResiduo??true)
     if(balanco.entregue===null&&massa!==null)pendencias.push(m.nome+': massa entregue pendente; base de perda desconhecida.')
@@ -177,16 +184,17 @@ export function calcularSistema(
   const a4=subtotal('A4','kgCO2e')
   const a5Residuos=soma(detalhamento.filter(d=>d.modulo==='A5 resíduos'&&d.unidadeEmissao==='kgCO2e').map(d=>d.kgCO2e))
   const a5=subtotal('A5','kgCO2e')
-  const referencia = sistema.referenciaA1A3.valor
+  const refArea=sistema.areaReferenciaA1A3M2===undefined?area:sistema.areaReferenciaA1A3M2
+  const referencia = refArea===null?null:sistema.referenciaA1A3.valor
 
   return {
     subtotais,
-    referenciaA1A3KgCO2: sistema.referenciaA1A3.unidade.includes('CO2/')&&referencia!==null?referencia*area:null,
+    referenciaA1A3KgCO2: sistema.referenciaA1A3.unidade.includes('CO2/')&&referencia!==null?referencia*refArea!:null,
     a4KgCO2e: a4,
     a5KgCO2e: a5,
     a5ResiduosKgCO2e: a5Residuos,
     a5TerraKgCO2e: a5Terra,
-    referenciaA1A3KgCO2e: referencia === null || sistema.referenciaA1A3.unidade.includes('CO2/') ? null : referencia * area,
+    referenciaA1A3KgCO2e: referencia === null || sistema.referenciaA1A3.unidade.includes('CO2/') ? null : referencia * refArea!,
     detalhamento,
     pendencias: [...new Set(pendencias)],
     avisos: [...new Set(avisos)],

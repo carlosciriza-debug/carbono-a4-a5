@@ -1,0 +1,712 @@
+{
+  "registros": {
+    "casa_terrea_concreto_medeiros_concreto_total_kg_m2": {
+      "valor": 366,
+      "unidade": "kg/m2",
+      "fonte": "Medeiros, Ítalo Bruno de Faria. TCC, Engenharia Civil, UFCG | TCE-GO. Projeto de fundações, especificações de materiais",
+      "url": "https://dspace.sti.ufcg.edu.br/bitstream/riufcg/34679/1/%C3%8DTALO%20BRUNO%20DE%20FARIA%20MEDEIROS%20-%20TCC%20-%20ENGENHARIA%20CIVIL%202023.pdf | https://portal.tce.go.gov.br/documents/20181/455419/TCE-QPE-FUN-EXE-01DE01-LOC-R01.pdf/5935bee5-ea36-48a4-82b8-97aa65a7aa78?version=1.0",
+      "ano": 2023,
+      "anosFonte": "2023 | s.d.",
+      "pagina": "Seções 2.1 e 3.3.1; tabelas 3–6; quadro 3 | Seção 6, propriedades dos materiais",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Soma das quatro parcelas; utilizar total OU parcelas; cálculo: 42456 kg / 116 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "casa_terrea_concreto_medeiros_aco_identificado_total_kg_m2": {
+      "valor": 8.28163793103,
+      "unidade": "kg/m2",
+      "fonte": "Medeiros, Ítalo Bruno de Faria. TCC, Engenharia Civil, UFCG",
+      "url": "https://dspace.sti.ufcg.edu.br/bitstream/riufcg/34679/1/%C3%8DTALO%20BRUNO%20DE%20FARIA%20MEDEIROS%20-%20TCC%20-%20ENGENHARIA%20CIVIL%202023.pdf",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Seções 2.1 e 3.3.1; tabelas 3–6; quadro 3",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Soma das parcelas informadas; não representa todas as armaduras; divergência 1 kg nos pilares; cálculo: 960.67 kg / 116 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "casa_terrea_aco_caldas_perfis_kg_m2": {
+      "valor": 14.95,
+      "unidade": "kg/m2",
+      "fonte": "Caldas, Lucas Rosse. Avaliação do ciclo de vida energético e de emissões de CO2 de uma edificação habitacional unifamiliar de Light Steel Framing. UnB",
+      "url": "https://repositorio.unb.br/bitstream/10482/21060/1/2016_LucasRosseCaldas.pdf",
+      "ano": 2016,
+      "anosFonte": "2016",
+      "pagina": "Tabela 4.4, pp. 78–79; apêndice D, tabela D.2",
+      "nota": "REFERENCIA; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; Quantidade original sem acréscimo; tabela D.2; divergência publicação 2017 para perfis; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "REFERENCIA",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "casa_terrea_aco_caldas_madeira_cobertura_kg_m2": {
+      "valor": 17.2,
+      "unidade": "kg/m2",
+      "fonte": "Caldas, Lucas Rosse. Avaliação do ciclo de vida energético e de emissões de CO2 de uma edificação habitacional unifamiliar de Light Steel Framing. UnB",
+      "url": "https://repositorio.unb.br/bitstream/10482/21060/1/2016_LucasRosseCaldas.pdf",
+      "ano": 2016,
+      "anosFonte": "2016",
+      "pagina": "Tabela 4.4, pp. 78–79; apêndice D, tabela D.2",
+      "nota": "REFERENCIA; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; Quantidade original sem acréscimo; tabela D.2; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "REFERENCIA",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "casa_terrea_aco_caldas_osb_kg_m2": {
+      "valor": 71.24,
+      "unidade": "kg/m2",
+      "fonte": "Caldas, Lucas Rosse. Avaliação do ciclo de vida energético e de emissões de CO2 de uma edificação habitacional unifamiliar de Light Steel Framing. UnB",
+      "url": "https://repositorio.unb.br/bitstream/10482/21060/1/2016_LucasRosseCaldas.pdf",
+      "ano": 2016,
+      "anosFonte": "2016",
+      "pagina": "Tabela 4.4, pp. 78–79; apêndice D, tabela D.2",
+      "nota": "REFERENCIA; papel=intensidade; verificado=false; base=area_construida; escopo=S1_S2_parcial; Quantidade original sem acréscimo; tabela D.2; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "REFERENCIA",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_S2_parcial",
+      "pais": "Brasil"
+    },
+    "casa_terrea_madeira_monich_pinus_kg_m2": {
+      "valor": 45.9230952381,
+      "unidade": "kg/m2",
+      "fonte": "Monich, Carla Rabelo. Avaliação ambiental de uma habitação de interesse social pré-fabricada em madeira no sistema Wood Frame no Estado do Paraná. UFPR",
+      "url": "https://acervodigital.ufpr.br/handle/1884/35982",
+      "ano": 2012,
+      "anosFonte": "2012",
+      "pagina": "Tabela 4, p. 65; tabela 17; inventário pp. 123 ss.",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_declarada_estudo; escopo=S1_parcial; quantidade=projeto; Massa publicada preservada; esquadrias com massa atípica, não ligações; cálculo: 1928.77 kg / 42 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_declarada_estudo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "casa_terrea_madeira_monich_concreto_kg_m2": {
+      "valor": 165.6,
+      "unidade": "kg/m2",
+      "fonte": "Monich, Carla Rabelo. Avaliação ambiental de uma habitação de interesse social pré-fabricada em madeira no sistema Wood Frame no Estado do Paraná. UFPR",
+      "url": "https://acervodigital.ufpr.br/handle/1884/35982",
+      "ano": 2012,
+      "anosFonte": "2012",
+      "pagina": "Tabela 4, p. 65; tabela 17; inventário pp. 123 ss.",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_declarada_estudo; escopo=S1_parcial; quantidade=projeto; Massa publicada preservada; esquadrias com massa atípica, não ligações; cálculo: 6955.2 kg / 42 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_declarada_estudo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "casa_terrea_madeira_monich_osb_kg_m2": {
+      "valor": 19.7897619048,
+      "unidade": "kg/m2",
+      "fonte": "Monich, Carla Rabelo. Avaliação ambiental de uma habitação de interesse social pré-fabricada em madeira no sistema Wood Frame no Estado do Paraná. UFPR",
+      "url": "https://acervodigital.ufpr.br/handle/1884/35982",
+      "ano": 2012,
+      "anosFonte": "2012",
+      "pagina": "Tabela 4, p. 65; tabela 17; inventário pp. 123 ss.",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_declarada_estudo; escopo=S1_S2_parcial; quantidade=projeto; Massa publicada preservada; esquadrias com massa atípica, não ligações; cálculo: 831.17 kg / 42 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_declarada_estudo",
+      "escopo": "S1_S2_parcial",
+      "pais": "Brasil"
+    },
+    "sobrado_concreto_marques_concreto_kg_m2": {
+      "valor": 461.405363837,
+      "unidade": "kg/m2",
+      "fonte": "Marques, João Paulo Barbosa Guerra. Análise comparativa entre o sistema estrutural convencional e o sistema Light Steel Framing em residências de alto padrão. UFG | TCE-GO. Projeto de fundações, especificações de materiais",
+      "url": "https://files.cercomp.ufg.br/weby/up/140/o/AN%C3%81LISE_COMPARATIVA_ENTRE_O_SISTEMA_ESTRUTURAL_CONVENCIONAL_E_O_SISTEMA_LIGHT_STEEL_FRAMING_EM_RESID%C3%8ANCIAS_DE_ALTO_PADR%C3%83O.pdf | https://portal.tce.go.gov.br/documents/20181/455419/TCE-QPE-FUN-EXE-01DE01-LOC-R01.pdf/5935bee5-ea36-48a4-82b8-97aa65a7aa78?version=1.0",
+      "ano": 2019,
+      "anosFonte": "2019 | s.d.",
+      "pagina": "pp. 55, 62–67; tabelas 4.6, 5.11 e 5.12 | Seção 6, propriedades dos materiais",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Fonte usa 2500 kg/m3 para concreto armado; cenário separado, volume bruto; cálculo: 144000 kg / 312.09 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "sobrado_concreto_marques_armadura_kg_m2": {
+      "valor": 13.5217405236,
+      "unidade": "kg/m2",
+      "fonte": "Marques, João Paulo Barbosa Guerra. Análise comparativa entre o sistema estrutural convencional e o sistema Light Steel Framing em residências de alto padrão. UFG",
+      "url": "https://files.cercomp.ufg.br/weby/up/140/o/AN%C3%81LISE_COMPARATIVA_ENTRE_O_SISTEMA_ESTRUTURAL_CONVENCIONAL_E_O_SISTEMA_LIGHT_STEEL_FRAMING_EM_RESID%C3%8ANCIAS_DE_ALTO_PADR%C3%83O.pdf",
+      "ano": 2019,
+      "anosFonte": "2019",
+      "pagina": "pp. 55, 62–67; tabelas 4.6, 5.11 e 5.12",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Quantitativo original; perdas a conferir; cálculo: 4220 kg / 312.09 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "sobrado_aco_marques_perfis_zar230_kg_m2": {
+      "valor": 36.2112852062,
+      "unidade": "kg/m2",
+      "fonte": "Marques, João Paulo Barbosa Guerra. Análise comparativa entre o sistema estrutural convencional e o sistema Light Steel Framing em residências de alto padrão. UFG",
+      "url": "https://files.cercomp.ufg.br/weby/up/140/o/AN%C3%81LISE_COMPARATIVA_ENTRE_O_SISTEMA_ESTRUTURAL_CONVENCIONAL_E_O_SISTEMA_LIGHT_STEEL_FRAMING_EM_RESID%C3%8ANCIAS_DE_ALTO_PADR%C3%83O.pdf",
+      "ano": 2019,
+      "anosFonte": "2019",
+      "pagina": "pp. 55, 62–67; tabelas 4.6, 5.11 e 5.12",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Projeto alternativo; cálculo: 11301.18 kg / 312.09 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "sobrado_aco_marques_concreto_radier_kg_m2": {
+      "valor": 257.771796597,
+      "unidade": "kg/m2",
+      "fonte": "Marques, João Paulo Barbosa Guerra. Análise comparativa entre o sistema estrutural convencional e o sistema Light Steel Framing em residências de alto padrão. UFG | TCE-GO. Projeto de fundações, especificações de materiais",
+      "url": "https://files.cercomp.ufg.br/weby/up/140/o/AN%C3%81LISE_COMPARATIVA_ENTRE_O_SISTEMA_ESTRUTURAL_CONVENCIONAL_E_O_SISTEMA_LIGHT_STEEL_FRAMING_EM_RESID%C3%8ANCIAS_DE_ALTO_PADR%C3%83O.pdf | https://portal.tce.go.gov.br/documents/20181/455419/TCE-QPE-FUN-EXE-01DE01-LOC-R01.pdf/5935bee5-ea36-48a4-82b8-97aa65a7aa78?version=1.0",
+      "ano": 2019,
+      "anosFonte": "2019 | s.d.",
+      "pagina": "pp. 55, 62–67; tabelas 4.6, 5.11 e 5.12 | Seção 6, propriedades dos materiais",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Radier estimado pelo autor, não dimensionado integralmente; cálculo: 80448 kg / 312.09 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "sobrado_aco_marques_armadura_radier_kg_m2": {
+      "valor": 3.75936428594,
+      "unidade": "kg/m2",
+      "fonte": "Marques, João Paulo Barbosa Guerra. Análise comparativa entre o sistema estrutural convencional e o sistema Light Steel Framing em residências de alto padrão. UFG",
+      "url": "https://files.cercomp.ufg.br/weby/up/140/o/AN%C3%81LISE_COMPARATIVA_ENTRE_O_SISTEMA_ESTRUTURAL_CONVENCIONAL_E_O_SISTEMA_LIGHT_STEEL_FRAMING_EM_RESID%C3%8ANCIAS_DE_ALTO_PADR%C3%83O.pdf",
+      "ano": 2019,
+      "anosFonte": "2019",
+      "pagina": "pp. 55, 62–67; tabelas 4.6, 5.11 e 5.12",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Fundação estimada; cálculo: 1173.26 kg / 312.09 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_todos_a1a3_co2_intensidade_mediana": {
+      "valor": 81.0213497672,
+      "unidade": "kgCO2/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; BG8:BG60",
+      "nota": "CENARIO_CALCULADO; papel=estatistica; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "estatistica",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_9_19_concreto_intensidade_media": {
+      "valor": 466.538376283,
+      "unidade": "kg/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; AR8:AR60",
+      "nota": "CENARIO_CALCULADO; papel=intensidade_condicional; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade_condicional",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_9_19_armadura_intensidade_media": {
+      "valor": 18.3297900791,
+      "unidade": "kg/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; AS8:AS60",
+      "nota": "CENARIO_CALCULADO; papel=intensidade_condicional; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade_condicional",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_20_29_concreto_intensidade_media": {
+      "valor": 546.757919358,
+      "unidade": "kg/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; AR8:AR60",
+      "nota": "CENARIO_CALCULADO; papel=intensidade_condicional; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade_condicional",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_20_29_armadura_intensidade_media": {
+      "valor": 21.52505636,
+      "unidade": "kg/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; AS8:AS60",
+      "nota": "CENARIO_CALCULADO; papel=intensidade_condicional; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade_condicional",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_30_37_concreto_intensidade_media": {
+      "valor": 571.600001109,
+      "unidade": "kg/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; AR8:AR60",
+      "nota": "CENARIO_CALCULADO; papel=intensidade_condicional; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade_condicional",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_30_37_armadura_intensidade_media": {
+      "valor": 25.6761165886,
+      "unidade": "kg/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; AS8:AS60",
+      "nota": "CENARIO_CALCULADO; papel=intensidade_condicional; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade_condicional",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_todos_concreto_intensidade_media": {
+      "valor": 527.911443994,
+      "unidade": "kg/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; AR8:AR60",
+      "nota": "CENARIO_CALCULADO; papel=intensidade_condicional; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade_condicional",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_concreto_zenodo_todos_armadura_intensidade_media": {
+      "valor": 21.072633213,
+      "unidade": "kg/m2",
+      "fonte": "Belizario-Silva et al. ESM_rev01.xlsx, Electronic Supplementary Material, Zenodo, revisão 01",
+      "url": "https://doi.org/10.5281/zenodo.10030361",
+      "ano": 2023,
+      "anosFonte": "2023",
+      "pagina": "Data!C8:C60; AS8:AS60",
+      "nota": "CENARIO_CALCULADO; papel=intensidade_condicional; verificado=false; base=area_estruturada_pavimentos_tipo; escopo=S1_parcial; sem fundações, térreo/pódio e cobertura; dados de projeto; não aplicar à área construída total; estatística por edifício (não ponderada); classe proposta pelo grupo; BG somente CO2",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade_condicional",
+      "denominador": "area_estruturada_pavimentos_tipo",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_aco_silva_multipla_alphametal_aco_estrutural_kg_m2": {
+      "valor": 26.940201005,
+      "unidade": "kg/m2",
+      "fonte": "Silva, Ascanio Merrighi de Figueiredo. Projeto habitacional com elementos estruturais e construtivos feitos a partir de aços planos",
+      "url": "https://www.mom.arq.ufmg.br/mom/02_eventos/coloquio2006/textos/ascanio_merrighi_coloquio06.pdf",
+      "ano": 2006,
+      "anosFonte": "2006",
+      "pagina": "Tabelas 1–3",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Não inclui todas as fundações, lajes e armaduras; cálculo: 26805.5 kg / 995 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_aco_silva_alusa_brastubo_aco_estrutural_kg_m2": {
+      "valor": 30.1463782696,
+      "unidade": "kg/m2",
+      "fonte": "Silva, Ascanio Merrighi de Figueiredo. Projeto habitacional com elementos estruturais e construtivos feitos a partir de aços planos",
+      "url": "https://www.mom.arq.ufmg.br/mom/02_eventos/coloquio2006/textos/ascanio_merrighi_coloquio06.pdf",
+      "ano": 2006,
+      "anosFonte": "2006",
+      "pagina": "Tabelas 1–3",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Não inclui todas as fundações, lajes e armaduras; cálculo: 44948.25 kg / 1491 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    },
+    "multifamiliar_aco_silva_bouganville_aco_estrutural_kg_m2": {
+      "valor": 41.7311550588,
+      "unidade": "kg/m2",
+      "fonte": "Silva, Ascanio Merrighi de Figueiredo. Projeto habitacional com elementos estruturais e construtivos feitos a partir de aços planos",
+      "url": "https://www.mom.arq.ufmg.br/mom/02_eventos/coloquio2006/textos/ascanio_merrighi_coloquio06.pdf",
+      "ano": 2006,
+      "anosFonte": "2006",
+      "pagina": "Tabelas 1–3",
+      "nota": "CENARIO_CALCULADO; papel=intensidade; verificado=false; base=area_construida; escopo=S1_parcial; quantidade=projeto; Não inclui todas as fundações, lajes e armaduras; cálculo: 145600 kg / 3489 m2; não somar com massa absoluta; consolidação das etapas 1–6; não constitui nova conferência formal.",
+      "verificado": false,
+      "status_evidencia": "CENARIO_CALCULADO",
+      "papel": "intensidade",
+      "denominador": "area_construida",
+      "escopo": "S1_parcial",
+      "pais": "Brasil"
+    }
+  },
+  "casos": [
+    {
+      "id": "medeiros",
+      "tipologia": "casa_terrea",
+      "sistema": "concreto",
+      "nome": "Medeiros · concreto",
+      "baseArea": "area_construida",
+      "materiais": [
+        {
+          "id": "concreto",
+          "nome": "Concreto",
+          "registro": "casa_terrea_concreto_medeiros_concreto_total_kg_m2",
+          "cond": null
+        },
+        {
+          "id": "aco-armadura",
+          "nome": "Aço identificado (não armadura completa)",
+          "registro": "casa_terrea_concreto_medeiros_aco_identificado_total_kg_m2",
+          "cond": null
+        }
+      ],
+      "pendencias": "Demais armaduras e componentes estruturais não identificados."
+    },
+    {
+      "id": "caldas",
+      "tipologia": "casa_terrea",
+      "sistema": "aco",
+      "nome": "Caldas · LSF",
+      "baseArea": "area_construida",
+      "materiais": [
+        {
+          "id": "aco-estrutural",
+          "nome": "Perfis LSF",
+          "registro": "casa_terrea_aco_caldas_perfis_kg_m2",
+          "cond": null
+        },
+        {
+          "id": "madeira-cobertura",
+          "nome": "Madeira da cobertura",
+          "registro": "casa_terrea_aco_caldas_madeira_cobertura_kg_m2",
+          "cond": null
+        },
+        {
+          "id": "osb",
+          "nome": "OSB",
+          "registro": "casa_terrea_aco_caldas_osb_kg_m2",
+          "cond": "envoltoria"
+        }
+      ],
+      "pendencias": "Radier, armaduras e ligações pendentes; divergência de perfis entre publicações."
+    },
+    {
+      "id": "monich",
+      "tipologia": "casa_terrea",
+      "sistema": "madeira",
+      "nome": "Monich · wood frame (área a confirmar)",
+      "baseArea": "area_declarada_estudo",
+      "materiais": [
+        {
+          "id": "madeira-estrutural",
+          "nome": "Pinus",
+          "registro": "casa_terrea_madeira_monich_pinus_kg_m2",
+          "cond": null
+        },
+        {
+          "id": "concreto-fundacao",
+          "nome": "Concreto",
+          "registro": "casa_terrea_madeira_monich_concreto_kg_m2",
+          "cond": null
+        },
+        {
+          "id": "osb",
+          "nome": "OSB",
+          "registro": "casa_terrea_madeira_monich_osb_kg_m2",
+          "cond": "envoltoria"
+        }
+      ],
+      "pendencias": "Área declarada 42 m² não confirmada como construída; ligações pendentes.",
+      "bloqueado": true
+    },
+    {
+      "id": "marques-concreto",
+      "tipologia": "sobrado",
+      "sistema": "concreto",
+      "nome": "Marques · concreto",
+      "baseArea": "area_construida",
+      "materiais": [
+        {
+          "id": "concreto",
+          "nome": "Concreto",
+          "registro": "sobrado_concreto_marques_concreto_kg_m2",
+          "cond": null
+        },
+        {
+          "id": "aco-armadura",
+          "nome": "Armadura",
+          "registro": "sobrado_concreto_marques_armadura_kg_m2",
+          "cond": null
+        }
+      ],
+      "pendencias": "Escopo parcial; base de perdas a conferir."
+    },
+    {
+      "id": "marques-aco",
+      "tipologia": "sobrado",
+      "sistema": "aco",
+      "nome": "Marques · LSF",
+      "baseArea": "area_construida",
+      "materiais": [
+        {
+          "id": "aco-estrutural",
+          "nome": "Perfis ZAR230",
+          "registro": "sobrado_aco_marques_perfis_zar230_kg_m2",
+          "cond": null
+        },
+        {
+          "id": "concreto-fundacao",
+          "nome": "Concreto radier",
+          "registro": "sobrado_aco_marques_concreto_radier_kg_m2",
+          "cond": "radier"
+        },
+        {
+          "id": "armadura-fundacao",
+          "nome": "Armadura radier",
+          "registro": "sobrado_aco_marques_armadura_radier_kg_m2",
+          "cond": "radier"
+        }
+      ],
+      "pendencias": "Radier estimado, ligações e demais componentes pendentes."
+    },
+    {
+      "id": "barbosa",
+      "tipologia": "sobrado",
+      "sistema": "madeira",
+      "nome": "Barbosa · quadros 13/14",
+      "baseArea": "area_declarada_estudo",
+      "materiais": [],
+      "pendencias": "Quadros alternativos, divergências de área e espécies; fundações, cobertura e ligações pendentes.",
+      "bloqueado": true
+    },
+    {
+      "id": "zenodo-9_19",
+      "tipologia": "multifamiliar",
+      "sistema": "concreto",
+      "nome": "Zenodo · 9–19 pav. (n=14)",
+      "baseArea": "area_estruturada_pavimentos_tipo",
+      "materiais": [
+        {
+          "id": "concreto",
+          "nome": "Concreto",
+          "registro": "multifamiliar_concreto_zenodo_9_19_concreto_intensidade_media",
+          "cond": null
+        },
+        {
+          "id": "aco-armadura",
+          "nome": "Armadura",
+          "registro": "multifamiliar_concreto_zenodo_9_19_armadura_intensidade_media",
+          "cond": null
+        }
+      ],
+      "pendencias": "Sem fundação, térreo/pódio e cobertura.",
+      "min": 9,
+      "max": 19,
+      "referencia": "multifamiliar_concreto_zenodo_todos_a1a3_co2_intensidade_mediana"
+    },
+    {
+      "id": "zenodo-20_29",
+      "tipologia": "multifamiliar",
+      "sistema": "concreto",
+      "nome": "Zenodo · 20–29 pav. (n=34)",
+      "baseArea": "area_estruturada_pavimentos_tipo",
+      "materiais": [
+        {
+          "id": "concreto",
+          "nome": "Concreto",
+          "registro": "multifamiliar_concreto_zenodo_20_29_concreto_intensidade_media",
+          "cond": null
+        },
+        {
+          "id": "aco-armadura",
+          "nome": "Armadura",
+          "registro": "multifamiliar_concreto_zenodo_20_29_armadura_intensidade_media",
+          "cond": null
+        }
+      ],
+      "pendencias": "Sem fundação, térreo/pódio e cobertura.",
+      "min": 20,
+      "max": 29,
+      "referencia": "multifamiliar_concreto_zenodo_todos_a1a3_co2_intensidade_mediana"
+    },
+    {
+      "id": "zenodo-30_37",
+      "tipologia": "multifamiliar",
+      "sistema": "concreto",
+      "nome": "Zenodo · 30–37 pav. (n=5)",
+      "baseArea": "area_estruturada_pavimentos_tipo",
+      "materiais": [
+        {
+          "id": "concreto",
+          "nome": "Concreto",
+          "registro": "multifamiliar_concreto_zenodo_30_37_concreto_intensidade_media",
+          "cond": null
+        },
+        {
+          "id": "aco-armadura",
+          "nome": "Armadura",
+          "registro": "multifamiliar_concreto_zenodo_30_37_armadura_intensidade_media",
+          "cond": null
+        }
+      ],
+      "pendencias": "Sem fundação, térreo/pódio e cobertura.",
+      "min": 30,
+      "max": 37,
+      "referencia": "multifamiliar_concreto_zenodo_todos_a1a3_co2_intensidade_mediana"
+    },
+    {
+      "id": "zenodo-todos",
+      "tipologia": "multifamiliar",
+      "sistema": "concreto",
+      "nome": "Zenodo · todos (n=53)",
+      "baseArea": "area_estruturada_pavimentos_tipo",
+      "materiais": [
+        {
+          "id": "concreto",
+          "nome": "Concreto",
+          "registro": "multifamiliar_concreto_zenodo_todos_concreto_intensidade_media",
+          "cond": null
+        },
+        {
+          "id": "aco-armadura",
+          "nome": "Armadura",
+          "registro": "multifamiliar_concreto_zenodo_todos_armadura_intensidade_media",
+          "cond": null
+        }
+      ],
+      "pendencias": "Sem fundação, térreo/pódio e cobertura.",
+      "min": 9,
+      "max": 37,
+      "referencia": "multifamiliar_concreto_zenodo_todos_a1a3_co2_intensidade_mediana"
+    },
+    {
+      "id": "alphametal",
+      "tipologia": "multifamiliar",
+      "sistema": "aco",
+      "nome": "Silva · alphametal (5 pav.)",
+      "baseArea": "area_construida",
+      "materiais": [
+        {
+          "id": "aco-estrutural",
+          "nome": "Aço estrutural",
+          "registro": "multifamiliar_aco_silva_multipla_alphametal_aco_estrutural_kg_m2",
+          "cond": null
+        }
+      ],
+      "pendencias": "Concreto, armaduras e demais componentes pendentes.",
+      "min": 5,
+      "max": 5,
+      "bloqueado": false
+    },
+    {
+      "id": "alusa",
+      "tipologia": "multifamiliar",
+      "sistema": "aco",
+      "nome": "Silva · alusa (7 pav.)",
+      "baseArea": "area_construida",
+      "materiais": [
+        {
+          "id": "aco-estrutural",
+          "nome": "Aço estrutural",
+          "registro": "multifamiliar_aco_silva_alusa_brastubo_aco_estrutural_kg_m2",
+          "cond": null
+        }
+      ],
+      "pendencias": "Concreto, armaduras e demais componentes pendentes.",
+      "min": 7,
+      "max": 7,
+      "bloqueado": false
+    },
+    {
+      "id": "bouganville",
+      "tipologia": "multifamiliar",
+      "sistema": "aco",
+      "nome": "Silva · bouganville (10+3? pav.)",
+      "baseArea": "area_construida",
+      "materiais": [
+        {
+          "id": "aco-estrutural",
+          "nome": "Aço estrutural",
+          "registro": "multifamiliar_aco_silva_bouganville_aco_estrutural_kg_m2",
+          "cond": null
+        }
+      ],
+      "pendencias": "Concreto, armaduras e demais componentes pendentes. Contagem de pavimentos divergente.",
+      "min": 13,
+      "max": 13,
+      "bloqueado": true
+    },
+    {
+      "id": "paludo",
+      "tipologia": "multifamiliar",
+      "sistema": "madeira",
+      "nome": "Paludo/Gallera · área privativa",
+      "baseArea": "area_privativa_somada",
+      "materiais": [],
+      "pendencias": "Espécie, densidade e área construída pendentes; não converter área privativa.",
+      "bloqueado": true
+    }
+  ]
+}

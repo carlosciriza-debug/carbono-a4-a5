@@ -1,0 +1,23 @@
+import type { Edificio,IdSistema } from '../compartilhado/terreno'
+import { CASOS,casoEscolhido,massaPrevista,sistemasTipologia } from './tipologias'
+type Props={edificio:Edificio;aoMudar:(e:Edificio)=>void}
+export function PainelTipologias({edificio:e,aoMudar}:Props){
+ const set=(p:Partial<Edificio>)=>aoMudar({...e,...p})
+ const sistemas=sistemasTipologia(e)
+ return <section className="secao"><h3>Tipologia e quantitativos — F14</h3>
+ <p className="dica">Estimativas preliminares, não dimensionamento estrutural. Nenhum inventário S1 completo demonstrado.</p>
+ <label>Tipologia <select value={e.tipologia??''} onChange={x=>set({tipologia:(x.target.value||undefined) as Edificio['tipologia'],casosTipologia:{},quantidadesProprias:{},aceitarQuantitativos:false,pavimentosTotais:null,areaPavimentosTipoM2:null,aceitarRadier:false})}><option value="">Selecione</option><option value="casa_terrea">Casa térrea</option><option value="sobrado">Sobrado</option><option value="multifamiliar">Multifamiliar</option></select></label>
+ <label>Escopo solicitado <select value={e.escopoTipologia??'S1'} onChange={x=>set({escopoTipologia:x.target.value as Edificio['escopoTipologia'],aceitarQuantitativos:false})}><option>S1</option><option>S2</option><option>S3</option></select></label>
+ <p className="dica">S1 estrutura; S2 + envoltória; S3 + acabamentos/instalações. Resultados sempre parciais.</p>
+ {e.tipologia==='multifamiliar'&&<><label>Pavimentos totais <input type="number" min="1" step="1" value={e.pavimentosTotais??''} onChange={x=>set({pavimentosTotais:x.target.value?Number(x.target.value):null})}/></label><label>Área estruturada total dos pavimentos-tipo (m², não área total do edifício) <input type="number" min="0" max={e.areaConstruidaM2} value={e.areaPavimentosTipoM2??''} onChange={x=>set({areaPavimentosTipoM2:x.target.value?Number(x.target.value):null})}/></label></>}
+ <label><input type="checkbox" checked={e.aceitarQuantitativos??false} onChange={x=>set({aceitarQuantitativos:x.target.checked})}/> Aceito extrapolação preliminar com denominador e escopo compatíveis; fontes não verificadas.</label>
+ {e.tipologia==='sobrado'&&<label><input type="checkbox" checked={e.aceitarRadier??false} onChange={x=>set({aceitarRadier:x.target.checked})}/> Aceitar cenário de radier estimado de Marques</label>}
+ {sistemas.map(s=>{const c=casoEscolhido(e,s.id);return <details key={s.id} open><summary>{s.nome} — Quantitativo parcial</summary>
+ <label>Caso de referência <select value={c?.id??''} onChange={x=>set({casosTipologia:{...e.casosTipologia,[s.id]:x.target.value},aceitarQuantitativos:false})}><option value="">Sem referência / próprio</option>{CASOS.filter(c=>c.tipologia===e.tipologia&&c.sistema===s.id).map(c=><option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
+ {c&&<p className="dica">Base: {c.baseArea}. {c.bloqueado?'Conversão automática bloqueada. ':''}{c.pendencias}</p>}
+ {s.materiais.map(m=>{const key=s.id+':'+m.id,q=e.quantidadesProprias?.[key];const change=(p:Partial<NonNullable<Edificio['quantidadesProprias']>[string]>)=>set({quantidadesProprias:{...e.quantidadesProprias,[key]:{kg:0,fonte:'',escopo:'S1 parcial',base:'liquida',perda:null,residuoConfirmado:false,...q,...p}}});return <div key={key}><p><strong>{m.nome}</strong>: {massaPrevista(m,e)===null?'pendente':massaPrevista(m,e)!.toLocaleString('pt-BR',{maximumFractionDigits:3})+' kg'} · {m.origemQuantidade}</p>{m.intensidade.valor!==null&&<p className="fonte">{m.intensidade.valor} kg/m² · {m.intensidade.pagina} · {m.intensidade.url}</p>}
+ <label><input type="checkbox" checked={q!==undefined} onChange={x=>{if(x.target.checked)change({});else{const n={...e.quantidadesProprias};delete n[key];set({quantidadesProprias:n})}}}/> Quantitativo próprio (substitui referência)</label>
+ {q&&<><label>Massa kg <input type="number" min="0" step="any" value={q.kg} onChange={x=>change({kg:x.target.value===''?NaN:Number(x.target.value)})}/></label><label>Origem <input value={q.fonte} onChange={x=>change({fonte:x.target.value})}/></label><label>Escopo <input value={q.escopo} onChange={x=>change({escopo:x.target.value})}/></label><label>Base <select value={q.base} onChange={x=>change({base:x.target.value as 'liquida'|'entregue'})}><option value="liquida">Massa líquida</option><option value="entregue">Já entregue (não somar perda)</option></select></label><label>Perda sobre líquida (fração) <input type="number" min="0" max=".99" step="any" value={q.perda??''} onChange={x=>change({perda:x.target.value===''?null:Number(x.target.value)})}/></label><label><input type="checkbox" checked={q.residuoConfirmado} onChange={x=>change({residuoConfirmado:x.target.checked})}/> Todo excedente é resíduo</label></>}
+ </div>})}</details>})}
+ </section>
+}
