@@ -11,7 +11,9 @@ export type Material = {
   nome: string
   categoria: Extract<IdCategoria, 'concreto' | 'aco' | 'madeira' | 'agregados'>
   intensidade: Fator // kg por m² de área construída
-  perda: Fator // fração (0,05 = 5%)
+  perda: Fator // fração
+  basePerda?: 'liquida' | 'entregue' | 'ja_incluida' | 'desconhecida'
+  excedenteResiduo?: boolean
 }
 
 export type Sistema = {
@@ -55,6 +57,15 @@ function soma(valores: (number | null)[]): number | null {
   return calculados.length === 0 ? null : calculados.reduce((a, b) => a + b, 0)
 }
 
+export function balancoMassas(massa:number|null, perda:number|null, base:Material['basePerda']='liquida', excedenteResiduo=true){
+  if(massa===null||!Number.isFinite(massa)||massa<0)return {liquida:null,entregue:null,residuo:null}
+  if(base==='ja_incluida')return {liquida:null,entregue:massa,residuo:null}
+  if(massa===0)return {liquida:0,entregue:0,residuo:0}
+  if(base==='desconhecida'||perda===null||!Number.isFinite(perda)||perda<0||perda>=1)return {liquida:massa,entregue:null,residuo:null}
+  const entregue=base==='entregue'?massa/(1-perda):massa*(1+perda)
+  return {liquida:massa,entregue,residuo:excedenteResiduo?entregue-massa:null}
+}
+
 export function calcularSistema(
   sistema: Sistema,
   edificio: Edificio,
@@ -84,9 +95,11 @@ export function calcularSistema(
     const massa = intensidade === null ? null : massaMaterialT(area, intensidade)
     if (intensidade === null) pendencias.push(`${m.nome}: massa por m² sem fonte.`)
 
-    // A4
+    const balanco=balancoMassas(massa,m.perda.valor,m.basePerda,m.excedenteResiduo??true)
+    if(balanco.entregue===null&&massa!==null)pendencias.push(m.nome+': massa entregue pendente; base de perda desconhecida.')
+    // A4 inclui toda a entrega; A5 só transporte do resíduo ao destino.
     const origem = rotaDoMaterial(m.categoria, rotas)
-    const a4t = calcularTransporte(transportes[m.id], massa, origem?.rota ?? null, caminhao, retorno)
+    const a4t = calcularTransporte(transportes[m.id], balanco.entregue, origem?.rota ?? null, caminhao, retorno)
     if (a4t.kg === null && massa !== null) pendencias.push(m.nome + ': transporte A4 pendente — ' + a4t.info.motivo)
     if (a4t.modo !== 'legado') avisos.push(m.nome + ': ' + a4t.info.motivo)
     if (!origem && !a4t.manual) pendencias.push(`${m.nome}: nenhum fornecedor ativo no raio.`)
@@ -99,19 +112,20 @@ export function calcularSistema(
       modulo: 'A4',
       material: m.nome,
       categoria: m.categoria,
-      massaT: massa,
+      massaT: balanco.entregue, massaLiquidaT:balanco.liquida,massaEntregueT:balanco.entregue,massaResiduoT:balanco.residuo,
       pontoId: a4t.manual ? null : origem?.rota.pontoId ?? null,
       distanciaKm: a4t.distancia,
       estimada: !a4t.manual && (origem?.rota.estimada ?? false),
       substituicao: !a4t.manual && (origem?.substituicao ?? false),
       distanciaInformada: a4t.manual, transporte: a4t.modo,
-      kgCO2e: a4t.kg,
+      kgCO2e: a4t.kg, unidadeEmissao:a4t.unidade, viagens:a4t.viagens,
     })
 
     // A5 resíduos
     const perda = m.perda.valor
     if (perda === null) pendencias.push(`${m.nome}: percentual de perda sem fonte.`)
-    const massaResiduo = massa !== null && perda !== null ? massa * perda : null
+    const massaResiduo = balanco.residuo
+    if(massa!==null&&massaResiduo===null)pendencias.push(m.nome+': resíduo efetivo pendente.')
     const a5t = calcularTransporte(transportes['residuo:'+m.id], massaResiduo, destino, caminhao, retorno)
     if(a5t.kg===null && massaResiduo!==null) pendencias.push(m.nome + ': transporte A5 pendente — ' + a5t.info.motivo)
     if(a5t.modo!=='legado') avisos.push('Resíduo '+m.nome+': '+a5t.info.motivo)
@@ -124,7 +138,7 @@ export function calcularSistema(
       distanciaKm: a5t.distancia,
       estimada: !a5t.manual && (destino?.estimada ?? false),
       substituicao: false, distanciaInformada: a5t.manual, transporte: a5t.modo,
-      kgCO2e: a5t.kg,
+      kgCO2e: a5t.kg, unidadeEmissao:a5t.unidade, viagens:a5t.viagens,
     })
   }
 
@@ -141,7 +155,7 @@ export function calcularSistema(
     const terraT = calcularTransporte(transportes.solo, massaSolo, destino, caminhao, retorno)
     const parcelaTransporte = terraT.kg
     if(terraT.modo!=='legado') avisos.push('Solo: '+terraT.info.motivo)
-    a5Terra = parcelaEscavacao !== null && parcelaTransporte !== null ? parcelaEscavacao + parcelaTransporte : null
+    a5Terra = parcelaEscavacao !== null && parcelaTransporte !== null && terraT.unidade==='kgCO2e' ? parcelaEscavacao + parcelaTransporte : null
     if (a5Terra === null) pendencias.push('Movimento de terra: parcela pendente.')
     detalhamento.push({
       modulo: 'A5 terra',
@@ -152,22 +166,27 @@ export function calcularSistema(
       distanciaKm: terraT.distancia,
       estimada: !terraT.manual && (destino?.estimada ?? false),
       substituicao: false, distanciaInformada: terraT.manual, transporte: terraT.modo,
-      kgCO2e: a5Terra,
+      kgCO2e: parcelaTransporte, unidadeEmissao:terraT.unidade, viagens:terraT.viagens,
     })
+    detalhamento.push({modulo:'A5 escavação',material:'Operação de escavadeira (cenário)',categoria:'residuos',massaT:null,pontoId:null,distanciaKm:null,estimada:false,substituicao:false,kgCO2e:parcelaEscavacao,unidadeEmissao:'kgCO2e'})
   }
 
-  const a4 = soma(detalhamento.filter((d) => d.modulo === 'A4').map((d) => d.kgCO2e))
-  const a5Residuos = soma(detalhamento.filter((d) => d.modulo === 'A5 resíduos').map((d) => d.kgCO2e))
-  // Sem movimento de terra, o zero da terra não é uma parcela calculada: A5 depende só dos resíduos.
-  const a5 = volume > 0 ? soma([a5Residuos, a5Terra]) : a5Residuos
+  // Nunca somar CO2 histórico e CO2e WTW. Campos históricos agora só CO2e.
+  const subtotal=(modulo:'A4'|'A5',unidade:'kgCO2'|'kgCO2e')=>soma(detalhamento.filter(d=>(modulo==='A4'?d.modulo==='A4':d.modulo!=='A4')&&d.unidadeEmissao===unidade).map(d=>d.kgCO2e))
+  const subtotais=(['A4','A5'] as const).flatMap(modulo=>(['kgCO2','kgCO2e'] as const).map(unidade=>({modulo,unidade,valor:subtotal(modulo,unidade)})))
+  const a4=subtotal('A4','kgCO2e')
+  const a5Residuos=soma(detalhamento.filter(d=>d.modulo==='A5 resíduos'&&d.unidadeEmissao==='kgCO2e').map(d=>d.kgCO2e))
+  const a5=subtotal('A5','kgCO2e')
   const referencia = sistema.referenciaA1A3.valor
 
   return {
+    subtotais,
+    referenciaA1A3KgCO2: sistema.referenciaA1A3.unidade.includes('CO2/')&&referencia!==null?referencia*area:null,
     a4KgCO2e: a4,
     a5KgCO2e: a5,
     a5ResiduosKgCO2e: a5Residuos,
     a5TerraKgCO2e: a5Terra,
-    referenciaA1A3KgCO2e: referencia === null ? null : referencia * area,
+    referenciaA1A3KgCO2e: referencia === null || sistema.referenciaA1A3.unidade.includes('CO2/') ? null : referencia * area,
     detalhamento,
     pendencias: [...new Set(pendencias)],
     avisos: [...new Set(avisos)],

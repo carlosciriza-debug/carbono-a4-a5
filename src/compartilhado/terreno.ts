@@ -18,6 +18,8 @@ export type ConfigTransporte = {
   veiculo: string
   energia: 'diesel' | 'eletrico' | 'gnv' | 'biometano'
   cargaT: number | null
+  volumeUtilM3?: number | null
+  densidadeCargaTM3?: number | null
   distanciaKm: number | null
   grupo: 'cg' | 'gsna' | 'gsa' | 'gl'
   restricao: 'baixa' | 'media' | 'alta'
@@ -52,20 +54,27 @@ export type Rota = {
 }
 
 export type DetalheMaterial = {
-  modulo: 'A4' | 'A5 resíduos' | 'A5 terra'
+  modulo: 'A4' | 'A5 resíduos' | 'A5 terra' | 'A5 escavação'
   material: string
   categoria: IdCategoria // cor da barra: categoria do material (A4) ou destino de resíduos (A5)
   massaT: number | null
+  massaLiquidaT?: number | null
+  massaEntregueT?: number | null
+  massaResiduoT?: number | null
   pontoId: string | null
   distanciaKm: number | null
   estimada: boolean
   substituicao: boolean // usou a categoria geral no lugar da específica
   transporte?: string
+  viagens?: number | null
+  unidadeEmissao?: 'kgCO2' | 'kgCO2e' | 'mista'
   distanciaInformada?: boolean
   kgCO2e: number | null // null: pendente
 }
 
 export type ResultadoSistema = {
+  subtotais?: { modulo: 'A4' | 'A5'; unidade: 'kgCO2' | 'kgCO2e'; valor: number | null }[]
+  referenciaA1A3KgCO2?: number | null
   a4KgCO2e: number | null // soma das parcelas calculadas; null se nenhuma pôde ser calculada
   a5KgCO2e: number | null
   a5ResiduosKgCO2e: number | null

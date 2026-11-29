@@ -30,11 +30,12 @@ export function fatorTransporte(c:ConfigTransporte) {
     const limiteId=VEICULOS.find(v=>v.id===c.veiculo)?.limite
     const limite=limiteId?ler(limiteId):null
     if(c.veiculo!=='santos'&&limite===null)return falta('Veículo sem fonte.')
+    if(c.volumeUtilM3!=null||c.densidadeCargaTM3!=null){if(c.volumeUtilM3==null||c.densidadeCargaTM3==null||!Number.isFinite(c.volumeUtilM3)||!Number.isFinite(c.densidadeCargaTM3)||c.volumeUtilM3<=0||c.densidadeCargaTM3<=0)return falta('Informe volume útil e densidade positivos.');if(c.cargaT!==null&&c.cargaT>c.volumeUtilM3*c.densidadeCargaTM3)return falta('Carga excede capacidade volumétrica informada.')}
     if(c.cargaT===null||!Number.isFinite(c.cargaT)||c.cargaT<=0||(limite!==null&&c.cargaT>limite))return falta('Informe carga efetiva positiva dentro do teto teórico.')
     if(c.veiculo==='santos'){
       if(c.retorno==='agregado')return falta('Escolha a premissa de retorno do cenário Santos.')
       const kmL=ler('retorno_santos_rendimento_carregado'), razao=ler('retorno_santos_razao_consumo_vazio_carregado')
-      return {ef:ef!==null&&kmL!==null&&razao!==null?ef/kmL/c.cargaT*multiplicadorRetorno(Number(c.retorno)/100,razao):null,ids,motivo:'Cenário pesado Santos; consumo por carga constante; carga informada pelo usuário.'}
+      return {ef:ef!==null&&kmL!==null&&razao!==null?ef/kmL/c.cargaT*multiplicadorRetorno(Number(c.retorno)/100,razao):null,ids,motivo:'Cenário pesado Santos; viagens inteiras, consumo constante inclusive última viagem; ida e volta com mesma distância; carga informada pelo usuário.'}
     }
     if(c.retorno!=='agregado')return falta('Consumo ANTT de regime desconhecido: retorno extra indisponível.')
     const kmL=ler('diesel_'+c.veiculo+'_rendimento_antt')
@@ -44,11 +45,17 @@ export function fatorTransporte(c:ConfigTransporte) {
   const id=c.modo==='ferroviario'?'ferroviario_'+c.grupo+'_ef_b15_wtw_cenario':c.modo==='hidroviario'?'hidroviario_'+c.grupo+'_'+c.restricao+'_ef_wtw_cenario':'cabotagem_'+c.grupo+'_ef_wtw_cenario'
   return {ef:ler(id),ids,motivo:'Cenário WTW/Well-to-Wake; distância informada; transbordo e trechos complementares não incluídos.'}
 }
+export function numeroViagens(massa:number,carga:number){return Math.ceil(massa/carga)}
 export function calcularTransporte(c:ConfigTransporte|undefined,massa:number|null,rota:Rota|null,legado:number|null,retorno:number|null){
   const config=c??PADRAO
   const manual=config.modo!=='legado'&&config.modo!=='rodoviario'
   const distancia=manual?config.distanciaKm:rota?.distanciaKm??null
   const info=config.modo==='legado'?{ef:legado!==null&&retorno!==null?legado*retorno:null,ids:[],motivo:'Legado (CO₂, não WTW)'}:fatorTransporte(config)
   const valido=distancia!==null&&Number.isFinite(distancia)&&distancia>=0
-  return {kg: massa!==null&&valido&&info.ef!==null?massa*distancia!*info.ef:null,distancia,manual,info,modo:config.modo}
+  const massaValida=massa!==null&&Number.isFinite(massa)&&massa>=0
+  const porViagem=config.modo==='rodoviario'&&config.energia==='diesel'&&config.veiculo==='santos'&&info.ef!==null&&config.cargaT!==null&&config.cargaT>0
+  const viagens=porViagem&&massaValida?numeroViagens(massa!,config.cargaT!):null
+  const massaEquivalente=viagens!==null?viagens*config.cargaT!:massa
+  const kg=massaValida&&massa===0?0:massaValida&&valido&&info.ef!==null?massaEquivalente!*distancia!*info.ef:null
+  return {kg,distancia,manual,info,modo:config.modo,viagens,unidade:config.modo==='legado'?'kgCO2' as const:'kgCO2e' as const}
 }

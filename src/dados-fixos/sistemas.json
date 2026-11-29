@@ -21,14 +21,16 @@
           },
           "perda": {
             "valor": 0.05,
-            "unidade": "fração",
-            "fonte": "RICS. Whole life carbon assessment for the built environment, 2nd ed., 2023. Tabela 18, p. 83–84: concreto moldado in loco, 5%.",
-            "url": "https://www.rics.org/content/dam/ricsglobal/documents/standards/Whole_life_carbon_assessment_PS_Sept23.pdf",
-            "ano": 2023,
+            "unidade": "fração da massa líquida",
+            "fonte": "IBRACON/ABECE/ABCIC 2024, seção 12.2, tabela 15; cenário condicional conforme revisão R00 de Stan.",
+            "url": "https://site.ibracon.org.br/wp-content/uploads/2020/07/CT-101-Book-20241022A_completo-com-capa_sm.pdf",
+            "ano": 2024,
             "verificado": false,
-            "nota": "Taxa britânica de resíduo. O estudo FINEP/ITQC (Souza et al., dados de 1998) mede perda total de concreto no Brasil, com mediana de 9%; outro conceito.",
-            "citacao": "RICS (2023)"
-          }
+            "citacao": "IBRACON (2024)",
+            "nota": "Concreto moldado in loco; laje por analogia. Todo excedente considerado resíduo neste cenário."
+          },
+          "basePerda": "liquida",
+          "excedenteResiduo": true
         },
         {
           "id": "aco-armadura",
@@ -45,15 +47,17 @@
             "citacao": "Belizário-Silva et al. (2024)"
           },
           "perda": {
-            "valor": 0.05,
-            "unidade": "fração",
-            "fonte": "RICS 2023, Tabela 18: armadura, 5%.",
-            "url": "https://www.rics.org/content/dam/ricsglobal/documents/standards/Whole_life_carbon_assessment_PS_Sept23.pdf",
-            "ano": 2023,
+            "valor": 0.01,
+            "unidade": "fração da massa líquida",
+            "fonte": "IBRACON/ABECE/ABCIC 2024, seção 12.2, tabela 15; cenário condicional conforme revisão R00 de Stan.",
+            "url": "https://site.ibracon.org.br/wp-content/uploads/2020/07/CT-101-Book-20241022A_completo-com-capa_sm.pdf",
+            "ano": 2024,
             "verificado": false,
-            "nota": "FINEP/ITQC: perda total de aço no Brasil, mediana de 11%.",
-            "citacao": "RICS (2023)"
-          }
+            "citacao": "IBRACON (2024)",
+            "nota": "Somente armadura cortada e dobrada entregue pronta."
+          },
+          "basePerda": "liquida",
+          "excedenteResiduo": true
         }
       ],
       "referenciaA1A3": {
@@ -92,8 +96,11 @@
             "url": "https://www.rics.org/content/dam/ricsglobal/documents/standards/Whole_life_carbon_assessment_PS_Sept23.pdf",
             "ano": 2023,
             "verificado": false,
-            "citacao": "RICS (2023)"
-          }
+            "citacao": "RICS (2023)",
+            "nota": "Cenário internacional RICS; fração da massa entregue; não média brasileira."
+          },
+          "basePerda": "entregue",
+          "excedenteResiduo": true
         },
         {
           "id": "concreto-lajes",
@@ -109,13 +116,16 @@
           },
           "perda": {
             "valor": 0.05,
-            "unidade": "fração",
-            "fonte": "RICS 2023, Tabela 18: concreto moldado in loco, 5%.",
-            "url": "https://www.rics.org/content/dam/ricsglobal/documents/standards/Whole_life_carbon_assessment_PS_Sept23.pdf",
-            "ano": 2023,
+            "unidade": "fração da massa líquida",
+            "fonte": "IBRACON/ABECE/ABCIC 2024, seção 12.2, tabela 15; cenário condicional conforme revisão R00 de Stan.",
+            "url": "https://site.ibracon.org.br/wp-content/uploads/2020/07/CT-101-Book-20241022A_completo-com-capa_sm.pdf",
+            "ano": 2024,
             "verificado": false,
-            "citacao": "RICS (2023)"
-          }
+            "citacao": "IBRACON (2024)",
+            "nota": "Concreto moldado in loco; laje por analogia. Todo excedente considerado resíduo neste cenário."
+          },
+          "basePerda": "liquida",
+          "excedenteResiduo": true
         }
       ],
       "referenciaA1A3": {
@@ -150,9 +160,11 @@
             "url": "https://www.rics.org/content/dam/ricsglobal/documents/standards/Whole_life_carbon_assessment_PS_Sept23.pdf",
             "ano": 2023,
             "verificado": false,
-            "nota": "A RICS não tem linha para CLT ou MLC; esta é a mais próxima.",
+            "nota": "Cenário internacional RICS; fração da massa entregue; não média brasileira.",
             "citacao": "RICS (2023)"
-          }
+          },
+          "basePerda": "entregue",
+          "excedenteResiduo": true
         },
         {
           "id": "aco-ligacoes",
@@ -167,14 +179,15 @@
             "verificado": false
           },
           "perda": {
-            "valor": 0.01,
+            "valor": null,
             "unidade": "fração",
-            "fonte": "RICS 2023, Tabela 18: estrutura de aço, 1%.",
-            "url": "https://www.rics.org/content/dam/ricsglobal/documents/standards/Whole_life_carbon_assessment_PS_Sept23.pdf",
-            "ano": 2023,
-            "verificado": false,
-            "citacao": "RICS (2023)"
-          }
+            "fonte": "Pendente: perda genérica de conectores sem fonte compatível.",
+            "url": "",
+            "ano": null,
+            "verificado": false
+          },
+          "basePerda": "desconhecida",
+          "excedenteResiduo": true
         }
       ],
       "referenciaA1A3": {
