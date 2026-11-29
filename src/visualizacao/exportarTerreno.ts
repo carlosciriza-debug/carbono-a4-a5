@@ -107,12 +107,12 @@ export function montarExportacao(lote: Lote, raio: number, contexto: ContextoOSM
   return { arquivos, areaCAD, erroArea, contagem, avisos, feicoes }
 }
 
-export function baixarExportacao(arquivos: Record<string, string>) {
+export function baixarExportacao(arquivos: Record<string, string>, nome = 'carbonroute-terreno-2d.zip') {
   const bytes = criarZip(arquivos)
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = 'carbonroute-terreno-2d.zip'
+  a.download = nome
   document.body.append(a)
   a.click()
   a.remove()
