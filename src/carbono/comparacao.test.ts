@@ -1,0 +1,5 @@
+import {describe,it,expect} from 'vitest'
+import {D7,calcularD7} from './d7'
+import {lerTerrenos,distanciaMedia,assinatura} from './comparacao'
+import type {ResultadoSistema} from '../compartilhado/terreno'
+describe('F15',()=>{it('D7 quatro rotas e subtotais, dados arredondados R01',()=>{const r=D7.sites.map(calcularD7);for(const t of r)for(const l of t.linhas)expect(Math.abs(l.carbono-l.esperado)).toBeLessThan(.00002);expect(r[0].carbono).toBeCloseTo(270.759438,4);expect(r[1].carbono).toBeCloseTo(81.007630,4);expect(r[0].energia).toBeCloseTo(3503.326945,3);expect(r[1].energia).toBeCloseTo(1048.148927,3)});it('não confunde regiões',()=>expect(D7.sites.every(t=>t.regiao==='Sudeste')).toBe(true));it('persistência inválida',()=>{expect(lerTerrenos('bad')).toEqual([]);expect(lerTerrenos('[null,{}]')).toEqual([])});it('pendência não vira zero',()=>{const r={detalhamento:[{modulo:'A4',material:'Aço',massaT:10,distanciaKm:null,kgCO2e:null,pontoId:null}]} as ResultadoSistema;expect(distanciaMedia(r,'A4')).toEqual({valor:null,pendentes:1,parcelas:''});expect(assinatura(r,'A4','kgCO2e')).toBe('')})})
