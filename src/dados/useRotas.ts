@@ -96,7 +96,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
       const k = `${chave}|${r.pontoId}`
       geometriaEmConsulta.current.add(k)
       // As consultas entram na fila de 1 por segundo do módulo de rotas.
-      (ponto.categoria==='residuos'?buscarGeometria(ponto.coordenadas,centro):buscarGeometria(centro,ponto.coordenadas))
+      ;(ponto.categoria==='residuos'?buscarGeometria(ponto.coordenadas,centro):buscarGeometria(centro,ponto.coordenadas))
         .then(({ geometria }) => setGeometrias((atual) => new Map(atual).set(k, geometria)))
         .catch(() => {
           // Sem geometria, a rota aparece como linha reta, mas a distância continua a do OSRM.
