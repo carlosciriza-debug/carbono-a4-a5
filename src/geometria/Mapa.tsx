@@ -16,6 +16,8 @@ import { CATEGORIA_POR_ID } from '../compartilhado/categorias'
 import type { Ponto } from '../compartilhado/terreno'
 import { calcularLote, type Lote } from './lote'
 import type { ResultadoBusca } from './busca'
+import { instalarContexto3D } from '../visualizacao/contexto3d'
+import { cadastrado } from '../dados/elegibilidade'
 
 // Mapa base aberto, sem chave. A atribuição ao OpenStreetMap é adicionada pelo MapLibre.
 const ESTILO_MAPA = 'https://tiles.openfreemap.org/styles/positron'
@@ -79,7 +81,8 @@ function colecaoDePontos(pontos: Ponto[]): FeatureCollection<Point> {
         ativo: p.ativo,
         proprio: p.origem === 'usuario',
         tipo:p.tipo??'nao_classificado',
-        cadastrado:p.situacao==='cadastrado'&&!!p.conferencia,
+        cadastrado:cadastrado(p),
+        icone:p.categoria,
       },
     })),
   }
@@ -185,6 +188,7 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
     mapa.current = m
 
     m.on('load', () => {
+      instalarContexto3D(m)
       // Rotas abaixo dos pontos; linha tracejada quando a distância é estimada.
       m.addSource('rotas', { type: 'geojson', data: colecaoDeRotas(rotasAtuais.current) })
       for (const [id, estimada] of [
@@ -229,7 +233,7 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
         paint: {
           'circle-radius': 17,
           'circle-color': ['get', 'cor'],
-          'circle-opacity': ['case', ['get', 'ativo'], 1, 0.3],
+          'circle-opacity': ['case', ['get', 'ativo'], 1, 0.27],
           // Fornecedor próprio ganha contorno preto para se distinguir dos pontos do OpenStreetMap.
           'circle-stroke-color': ['case', ['get', 'proprio'], PRETO, '#ffffff'],
           'circle-stroke-width': ['case', ['get', 'cadastrado'], 4, ['get', 'proprio'], 2.5, 1.5],
@@ -250,6 +254,11 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
         paint: { 'text-color': '#ffffff', 'text-opacity': ['case', ['get', 'ativo'], 1, 0.6] },
       })
 
+      // SVGs fornecidos por Stan; fallback para letras se o navegador não carregar.
+      for(const id of Object.keys(CATEGORIA_POR_ID)){
+        const img=new Image();img.onload=()=>{if(mapa.current!==m)return;const cv=document.createElement('canvas');cv.width=68;cv.height=68;const ctx=cv.getContext('2d');if(!ctx)return;ctx.drawImage(img,0,0,68,68);if(!m.hasImage('material-'+id))m.addImage('material-'+id,ctx.getImageData(0,0,68,68),{pixelRatio:2});};img.src=import.meta.env.BASE_URL+'simbolos/'+id+'.svg'
+      }
+      m.addLayer({id:'pontos-svg',type:'symbol',source:'pontos',layout:{'icon-image':['concat','material-',['get','icone']],'icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['case',['get','ativo'],1,0.27]}})
       const popup = new Popup({ closeButton: true, closeOnClick: true, offset: 12 })
 
       m.on('click', (e) => {
