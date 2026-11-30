@@ -31,6 +31,7 @@ import {
   salvarPreferencias,
 } from './dados/preferencias'
 import {cadastrado} from './dados/elegibilidade'
+import {PainelRegistroD5} from './dados/PainelRegistroD5'
 import {REFERENCIAS,chaveReferencia,rotaReferencia} from './dados/referenciaD5'
 import {selecionarProduto} from './dados/selecionarProduto'
 import { useRotas } from './dados/useRotas'
@@ -242,7 +243,7 @@ function App() {
           salvouNoNavegador={salvouNoNavegador}
         />
 
-        <section className="secao"><h2>D5 — Cenários ilustrativos</h2><p>68 registros pesquisados; 0 autorizados automaticamente; 5 referências elegíveis. Não são fornecedores verificados. Capacidade desconhecida. Aceite por lote, material e configuração; não aplicado aos extremos F11.</p>{REFERENCIAS.map(r=>{const k=chaveReferencia(r),ativo=aceitesD5[chaveLote+'|'+r.produto]===k;return <details key={k}><summary>{r.nome} — {r.produto}</summary><p>{r.limite}</p><p>{r.fonte}</p><label><input type="checkbox" checked={ativo} disabled={soCadastrados||!lote||!rotaReferencia(lote.centro,raioKm,r.produto,k,FATORES.tortuosidade.valor)} onChange={e=>setAceitesD5(a=>({...a,[chaveLote+'|'+r.produto]:e.target.checked?k:''}))}/> Aceito cenário ilustrativo — fornecedor não verificado; distância estimada, não rota real.</label></details>})}</section>
+        <section className="secao"><h2>D5 — Cenários ilustrativos</h2><PainelRegistroD5/><p>68 registros pesquisados; 0 autorizados automaticamente; 5 referências elegíveis. Não são fornecedores verificados. Capacidade desconhecida. Aceite por lote, material e configuração; não aplicado aos extremos F11.</p>{REFERENCIAS.map(r=>{const k=chaveReferencia(r),ativo=aceitesD5[chaveLote+'|'+r.produto]===k;return <details key={k}><summary>{r.nome} — {r.produto}</summary><p>{r.limite}</p><p>{r.fonte}</p><label><input type="checkbox" checked={ativo} disabled={soCadastrados||!lote||!rotaReferencia(lote.centro,raioKm,r.produto,k,FATORES.tortuosidade.valor)} onChange={e=>setAceitesD5(a=>({...a,[chaveLote+'|'+r.produto]:e.target.checked?k:''}))}/> Aceito cenário ilustrativo — fornecedor não verificado; distância estimada, não rota real.</label></details>})}</section>
         <PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
         <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
         <PainelResultado
