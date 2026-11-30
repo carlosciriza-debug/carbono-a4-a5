@@ -26,7 +26,7 @@ export function escolherFator(opcoes:ConfigTransporte[],tipo:'melhor'|'pior'):Co
  return validas[0]?.c??null
 }
 export function cenariosProntos(ids:string[],base:Transportes,opcoes:Record<string,ConfigTransporte[]>):Cenario[]{
- const montar=(tipo:'melhor'|'pior')=>Object.fromEntries(ids.map(id=>[id,escolherFator(opcoes[id]??[],tipo)??{...PADRAO,modo:'rodoviario',aceitarCenario:false}]))
+ const montar=(tipo:'melhor'|'pior'):Transportes=>Object.fromEntries(ids.map(id=>[id,escolherFator(opcoes[id]??[],tipo)??{...PADRAO,modo:'rodoviario' as const,aceitarCenario:false}]))
  return [{id:'base',nome:'Base',regra:'proximo',transportes:base,premissa:'Fornecedor ativo mais próximo no raio; configuração F10 atual (legado se ausente).'},
  {id:'melhor',nome:'Melhor caso',regra:'proximo',transportes:montar('melhor'),premissa:'Menor fator rodoviário dentre alternativas explicitamente aceitas por material; não é otimização de viagens nem garantia de viabilidade.'},
  {id:'pior',nome:'Pior caso',regra:'distante',transportes:montar('pior'),premissa:'Fornecedor ativo mais distante no raio; maior fator dentre alternativas aceitas com retorno vazio integral. Sem alternativa válida: pendente.'}]
