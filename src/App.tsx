@@ -36,6 +36,8 @@ import {REFERENCIAS,chaveReferencia,rotaReferencia} from './dados/referenciaD5'
 import {selecionarProduto} from './dados/selecionarProduto'
 import { useRotas } from './dados/useRotas'
 import { type ControleMapa, Mapa, type RotaNoMapa } from './geometria/Mapa'
+import {LegendaMapa} from './geometria/LegendaMapa'
+import {FILTROS,visivel,intervalo,corQuantitativa,type ModoCor,type FiltroVisual} from './geometria/estiloMapa'
 import { PainelTerreno } from './geometria/PainelTerreno'
 import type { Lote } from './geometria/lote'
 import { PainelExportarTerreno } from './visualizacao/PainelExportarTerreno'
@@ -51,6 +53,9 @@ function baixarArquivo(nome: string, conteudo: string) {
 
 import { PainelTransporte } from './carbono/PainelTransporte'
 function App() {
+  const [modoCor,setModoCor]=useState<ModoCor>('material')
+  const [filtrosVisuais,setFiltrosVisuais]=useState<FiltroVisual>(FILTROS)
+  const [sistemaMapa,setSistemaMapa]=useState<IdSistema>('concreto')
   const [aceitesD5,setAceitesD5]=useState<Record<string,string>>({})
   const [soCadastrados,setSoCadastrados]=useState(false)
   const [transportes,setTransportes]=useState<Transportes>({})
@@ -126,9 +131,9 @@ function App() {
   const rotasNoMapa = useMemo(() => {
     if(!lote)return []
     const vistos=new Set<string>()
-    return resultados.flatMap(r=>r.detalhamento.flatMap(d=>{
+    return resultados.flatMap((r,i)=>sistemas[i]?.id!==sistemaMapa?[]:r.detalhamento.flatMap(d=>{
       if(!d.pontoId||d.distanciaKm===null||d.kgCO2e===null||d.massaT===0)return []
-      const chave=d.pontoId+'|'+d.categoria+'|'+d.modulo
+      const chave=d.pontoId+'|'+d.categoria+'|'+d.modulo+'|'+d.material
       if(vistos.has(chave))return []
       vistos.add(chave)
       const p=pontos.find(p=>p.id===d.pontoId)
@@ -137,9 +142,16 @@ function App() {
       if(!coords)return []
       const rota=Object.values(rotas).find(r=>r.pontoId===d.pontoId&&r.distanciaKm===d.distanciaKm)
       const geometria=rota?.geometria??{type:'Feature' as const,properties:{},geometry:{type:'LineString' as const,coordinates:d.modulo==='A4'?[coords,lote.centro]:[lote.centro,coords]}}
-      return [{categoria:CATEGORIA_POR_ID[d.categoria].nome,cor:CATEGORIA_POR_ID[d.categoria].cor,nomePonto:p?.nome??ref?.nome??'Sem nome',distanciaKm:d.distanciaKm,estimada:d.estimada,peso:rota?.geometria?'parcela calculada':'traçado esquemático — parcela calculada',geometria} satisfies RotaNoMapa]
+      return [{categoriaId:d.categoria,pontoId:d.pontoId,massaT:d.massaT,carbono:d.kgCO2e,unidadeCarbono:d.unidadeEmissao,esquematica:!rota?.geometria,categoria:CATEGORIA_POR_ID[d.categoria].nome,cor:CATEGORIA_POR_ID[d.categoria].cor,nomePonto:p?.nome??ref?.nome??'Sem nome',distanciaKm:d.distanciaKm,estimada:d.estimada,peso:rota?.geometria?'parcela calculada':'traçado esquemático — parcela calculada',geometria} satisfies RotaNoMapa]
     }))
-  },[lote,rotas,pontos,resultados])
+  },[lote,rotas,pontos,resultados,sistemas,sistemaMapa])
+  const unidades=new Set(rotasNoMapa.map(r=>r.unidadeCarbono))
+  const carbonoComparavel=unidades.size===1&&!unidades.has(undefined)&&!unidades.has('mista')
+  const valorRota=(r:RotaNoMapa)=>modoCor==='distancia'?r.distanciaKm:modoCor==='massa'?r.massaT:modoCor==='carbono'&&carbonoComparavel?r.carbono:null
+  const dominio=intervalo(rotasNoMapa.map(valorRota))
+  const unidadeMapa=modoCor==='distancia'?'km':modoCor==='massa'?'t':carbonoComparavel?[...unidades][0]??'':'CO₂ / CO₂e incompatíveis'
+  const pontosVisiveis=pontos.filter(p=>visivel(p,filtrosVisuais))
+  const rotasVisiveis=rotasNoMapa.filter(r=>r.categoriaId&&filtrosVisuais.materiais.includes(r.categoriaId)&&(r.pontoId?.startsWith('d5/')?filtrosVisuais.estados.includes('mapeado'):pontosVisiveis.some(p=>p.id===r.pontoId))).map(r=>({...r,cor:modoCor==='material'?r.cor:corQuantitativa(r.categoriaId!,valorRota(r),dominio),rotulo:(r.estimada?'≈ ':'')+(modoCor==='material'?r.distanciaKm.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km':valorRota(r)==null?'pendente':valorRota(r)!.toLocaleString('pt-BR',{maximumFractionDigits:2})+' '+unidadeMapa)}))
 
   function editarProprio(id: string, nome: string, categoria: IdCategoria) {
     mudarPreferencias((p) => ({
@@ -178,10 +190,11 @@ function App() {
 
   return (
     <div className="aplicacao">
+      <div style={{position:'relative',minWidth:0,flex:1}}>
       <Mapa
         ref={mapa}
-        pontos={pontos}
-        rotas={rotasNoMapa}
+        pontos={pontosVisiveis}
+        rotas={rotasVisiveis}
         escolhendoLocal={adicao?.etapa === 'local'}
         aoEscolherLocal={(c) => {
           setLocalNovo(c)
@@ -192,6 +205,8 @@ function App() {
         aoMudarDesenho={setDesenhando}
       />
 
+      <LegendaMapa modo={modoCor} mudarModo={setModoCor} filtros={filtrosVisuais} mudarFiltros={setFiltrosVisuais} dom={dominio} unidade={unidadeMapa} sistema={sistemaMapa} mudarSistema={v=>setSistemaMapa(v as IdSistema)} sistemas={sistemas}/>
+      </div>
       <aside className="painel">
         <header>
           <h1>{NOME_APP}</h1>
