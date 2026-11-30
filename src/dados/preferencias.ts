@@ -1,3 +1,4 @@
+import {TIPOS,registroValido} from './elegibilidade'
 import type { Position } from 'geojson'
 import { CATEGORIAS } from '../compartilhado/categorias'
 import type { IdCategoria, Ponto } from '../compartilhado/terreno'
@@ -53,6 +54,7 @@ export function validarPreferencias(dados: unknown): Preferencias {
   if (!Array.isArray(proprios) || !proprios.every(pontoProprioValido)) {
     throw new ErroArquivo('O arquivo tem fornecedores próprios incompletos ou inválidos.')
   }
+  if(classificacoes!==undefined){if(!classificacoes||typeof classificacoes!=='object'||Array.isArray(classificacoes))throw new ErroArquivo('Classificações inválidas.');for(const v of Object.values(classificacoes)){if(!v||typeof v!=='object'||!TIPOS.includes(v.tipo)||!['mapeado','cadastrado'].includes(v.situacao)||(v.situacao==='cadastrado'&&!registroValido(v.conferencia)))throw new ErroArquivo('Conferência inválida.')}}
   return {
     ...(classificacoes&&typeof classificacoes==='object'&&!Array.isArray(classificacoes)?{classificacoes:classificacoes as Preferencias['classificacoes']}:{}),
     desligados: [...new Set(desligados)],

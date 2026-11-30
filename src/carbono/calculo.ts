@@ -112,6 +112,7 @@ export function calcularSistema(
     const origem = selecao ? (selecionada?{rota:selecionada,substituicao:false}:null) : rotaDoMaterial(m.categoria, rotas)
     const aviso=selecao&&origem?avisoOrigem(selecao.pontos.find(p=>p.id===origem.rota.pontoId)):null
     if(aviso)avisos.push(m.nome+': '+aviso)
+    if(origem?.rota.pontoId.startsWith('d5/'))avisos.push(m.nome+': cenário ilustrativo — fornecedor não verificado; distância proxy estimada; trecho anterior não comprovado.')
     const a4t = calcularTransporte(transportes[m.id], balanco.entregue, origem?.rota ?? null, caminhao, retorno)
     if(selecao&&!origem&&balanco.entregue!==0)a4t.kg=null
     if (a4t.kg === null && massa !== null) pendencias.push(m.nome + ': transporte A4 pendente — ' + a4t.info.motivo)
