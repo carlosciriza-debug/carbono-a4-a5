@@ -2,6 +2,8 @@ import type { Position } from 'geojson'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { calcularSistema, fatoresNaoVerificados } from './carbono/calculo'
 import { PainelEdificio } from './carbono/PainelEdificio'
+import {indicadoresSistema,SEM_ACEITE} from './carbono/indicadores'
+import {PainelIndicadores} from './carbono/PainelIndicadores'
 import { PainelResultado } from './carbono/PainelResultado'
 import { montarPremissas } from './carbono/resultado'
 import { sistemasTipologia } from './carbono/tipologias'
@@ -53,6 +55,7 @@ function baixarArquivo(nome: string, conteudo: string) {
 
 import { PainelTransporte } from './carbono/PainelTransporte'
 function App() {
+  const [aceiteIndicadores,setAceiteIndicadores]=useState(SEM_ACEITE)
   const [modoCor,setModoCor]=useState<ModoCor>('material')
   const [filtrosVisuais,setFiltrosVisuais]=useState<FiltroVisual>(FILTROS)
   const [sistemaMapa,setSistemaMapa]=useState<IdSistema>('concreto')
@@ -118,8 +121,8 @@ function App() {
   const materiaisTransporte=[...new Map(sistemas.flatMap(s=>s.materiais).map(m=>[m.id,{id:m.id,nome:m.nome}])).values()]
   const configuracoesTransporte=[...materiaisTransporte,...materiaisTransporte.map(m=>({id:'residuo:'+m.id,nome:'Resíduo — '+m.nome})),{id:'solo',nome:'Solo escavado'}]
   const resultados = useMemo(
-    () => (lote ? sistemas.map((s) => calcularSistema(s, edificio, rotas, FATORES, transportes,{pontos,rota:rotaProduto})) : []),
-    [lote, edificio, rotas, transportes,sistemas,pontos,distanciasCenario,raioKm,aceitesD5,soCadastrados,chaveLote],
+    () => (lote ? sistemas.map((s) => {const r=calcularSistema(s, edificio, rotas, FATORES, transportes,{pontos,rota:rotaProduto});return {...r,indicadores:indicadoresSistema(r,s,transportes,aceiteIndicadores)}}) : []),
+    [lote, edificio, rotas, transportes,sistemas,pontos,distanciasCenario,raioKm,aceitesD5,soCadastrados,chaveLote,aceiteIndicadores],
   )
   const premissas = useMemo(
     () => (lote ? montarPremissas(sistemas, resultados, FATORES, rotas, edificio.volumeTerraM3) : []),
@@ -261,6 +264,7 @@ function App() {
         <section className="secao"><h2>D5 — Cenários ilustrativos</h2><PainelRegistroD5/><p>68 registros pesquisados; 0 autorizados automaticamente; 5 referências elegíveis. Não são fornecedores verificados. Capacidade desconhecida. Aceite por lote, material e configuração; não aplicado aos extremos F11.</p>{REFERENCIAS.map(r=>{const k=chaveReferencia(r),ativo=aceitesD5[chaveLote+'|'+r.produto]===k;return <details key={k}><summary>{r.nome} — {r.produto}</summary><p>{r.limite}</p><p>{r.fonte}</p><label><input type="checkbox" checked={ativo} disabled={soCadastrados||!lote||!rotaReferencia(lote.centro,raioKm,r.produto,k,FATORES.tortuosidade.valor)} onChange={e=>setAceitesD5(a=>({...a,[chaveLote+'|'+r.produto]:e.target.checked?k:''}))}/> Aceito cenário ilustrativo — fornecedor não verificado; distância estimada, não rota real.</label></details>})}</section>
         <PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
         <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
+        <PainelIndicadores resultados={resultados} sistemas={sistemas} aceite={aceiteIndicadores} setAceite={setAceiteIndicadores}/>
         <PainelResultado
           temLote={lote !== null}
           sistemas={sistemas}
