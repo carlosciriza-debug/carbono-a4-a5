@@ -5,6 +5,7 @@ import { PainelEdificio } from './carbono/PainelEdificio'
 import {indicadoresSistema,SEM_ACEITE} from './carbono/indicadores'
 import {PainelIndicadores} from './carbono/PainelIndicadores'
 import {PainelExportacoes} from './painel/PainelExportacoes'
+import {PainelDiagramas} from './visualizacao/PainelDiagramas'
 import { PainelResultado } from './carbono/PainelResultado'
 import { montarPremissas } from './carbono/resultado'
 import { sistemasTipologia } from './carbono/tipologias'
@@ -270,6 +271,7 @@ function App() {
         <PainelIndicadores resultados={resultados} sistemas={sistemas} aceite={aceiteIndicadores} setAceite={setAceiteIndicadores}/>
         <PainelComparacao lote={lote} pontos={todosPontos} distancias={distanciasCenario} hipoteses={{edificio,transportes,aceite:aceiteIndicadores,alternativas:{},raio:raioKm}} pronto={!!lote&&estadoBase.tipo==='pronta'&&!estadoRotas.calculando} fonteBase={estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente'} ids={configuracoesTransporte.map(c=>c.id)}/>
         <PainelExportacoes pronto={!!lote&&!desenhando&&!estadoRotas.calculando&&estadoBase.tipo==='pronta'} capturar={async()=>{if(!mapa.current)throw new Error('Mapa indisponível.');return mapa.current.capturar2D()}} dados={lote?{lote,endereco,edificio,pontos,sistemas,resultados,transportes,aceite:aceiteIndicadores,rotas:rotasVisiveis,raio:raioKm,fonteBase:estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente',premissas,sistemaMapa,modoCor,dominio,unidadeMapa,filtros:filtrosVisuais}:null}/>
+        <PainelDiagramas sistemas={sistemas} resultados={resultados} pontos={pontos}/>
         <PainelResultado
           temLote={lote !== null}
           sistemas={sistemas}
