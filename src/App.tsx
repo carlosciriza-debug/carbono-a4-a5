@@ -41,6 +41,7 @@ import {REFERENCIAS,chaveReferencia,rotaReferencia} from './dados/referenciaD5'
 import {selecionarProduto} from './dados/selecionarProduto'
 import { useRotas } from './dados/useRotas'
 import { type ControleMapa, Mapa, type RotaNoMapa } from './geometria/Mapa'
+import {completarRotas} from './geometria/rotasExploratorias'
 import {LegendaMapa} from './geometria/LegendaMapa'
 import {FILTROS,visivel,intervalo,corQuantitativa,type ModoCor,type FiltroVisual} from './geometria/estiloMapa'
 import { PainelTerreno } from './geometria/PainelTerreno'
@@ -138,7 +139,7 @@ function App() {
   const rotasNoMapa = useMemo(() => {
     if(!lote)return []
     const vistos=new Set<string>()
-    return resultados.flatMap((r,i)=>sistemas[i]?.id!==sistemaMapa?[]:r.detalhamento.flatMap(d=>{
+    const calculadas=resultados.flatMap((r,i)=>sistemas[i]?.id!==sistemaMapa?[]:r.detalhamento.flatMap(d=>{
       if(!d.pontoId||d.distanciaKm===null||d.kgCO2e===null||d.massaT===0)return []
       const chave=d.pontoId+'|'+d.categoria+'|'+d.modulo+'|'+d.material
       if(vistos.has(chave))return []
@@ -151,8 +152,9 @@ function App() {
       const geometria=rota?.geometria??{type:'Feature' as const,properties:{},geometry:{type:'LineString' as const,coordinates:d.modulo==='A4'?[coords,lote.centro]:[lote.centro,coords]}}
       return [{categoriaId:d.categoria,pontoId:d.pontoId,massaT:d.massaT,carbono:d.kgCO2e,unidadeCarbono:d.unidadeEmissao,esquematica:!rota?.geometria,categoria:CATEGORIA_POR_ID[d.categoria].nome,cor:CATEGORIA_POR_ID[d.categoria].cor,nomePonto:p?.nome??ref?.nome??'Sem nome',distanciaKm:d.distanciaKm,estimada:d.estimada,peso:rota?.geometria?'parcela calculada':'traçado esquemático — parcela calculada',geometria} satisfies RotaNoMapa]
     }))
+    return completarRotas(lote,pontos,rotas,calculadas)
   },[lote,rotas,pontos,resultados,sistemas,sistemaMapa])
-  const unidades=new Set(rotasNoMapa.map(r=>r.unidadeCarbono))
+  const unidades=new Set(rotasNoMapa.filter(r=>r.carbono!=null).map(r=>r.unidadeCarbono))
   const carbonoComparavel=unidades.size===1&&!unidades.has(undefined)&&!unidades.has('mista')
   const valorRota=(r:RotaNoMapa)=>modoCor==='distancia'?r.distanciaKm:modoCor==='massa'?r.massaT:modoCor==='carbono'&&carbonoComparavel?r.carbono:null
   const dominio=intervalo(rotasNoMapa.map(valorRota))

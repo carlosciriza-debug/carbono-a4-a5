@@ -12,7 +12,6 @@ import {
   escolherCandidatos,
   escolherRotas,
   ErroRotas,
-  linhaReta,
 } from './rotas'
 
 const ESPERA_ANTES_DE_CONSULTAR_MS = 700
@@ -35,7 +34,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
   const [falhou, setFalhou] = useState<Set<string>>(new Set()) // centros em que o serviço falhou
 
   const chave = centro ? chaveCentro(centro) : null
-  const candidatos = useMemo(() => escolherCandidatos(pontos.filter(cadastrado)), [pontos])
+  const candidatos = useMemo(() => [...new Map([...escolherCandidatos(pontos),...escolherCandidatos(pontos.filter(cadastrado))].map(p=>[p.id,p])).values()], [pontos])
 
   // 1. Distâncias por estrada que ainda faltam para este lote.
   useEffect(() => {
@@ -109,11 +108,10 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
     const resultado: Partial<Record<IdCategoria, Rota>> = {}
     if (!centro || !chave) return resultado
     for (const [categoria, r] of Object.entries(rotasSemGeometria) as [IdCategoria, Rota][]) {
-      const ponto = candidatos.find((p) => p.id === r.pontoId)
       const geometria = r.estimada ? null : (geometrias.get(`${chave}|${r.pontoId}`) ?? null)
       resultado[categoria] = {
         ...r,
-        geometria: geometria ?? (ponto ? linhaReta(ponto.coordenadas, centro) : null),
+        geometria: geometria,
       }
     }
     return resultado

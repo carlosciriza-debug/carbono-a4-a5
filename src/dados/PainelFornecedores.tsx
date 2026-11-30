@@ -80,7 +80,7 @@ function ListaCategoria({ categoria: c, lista, rota, calculando, raioKm, aoAlter
 
       {rota && (
         <p className={rota.estimada ? 'rota estimada' : 'rota'}>
-          Rota: {lista.find((p) => p.id === rota.pontoId)?.nome ?? 'Sem nome'} ·{' '}
+          Rota exploratória: {lista.find((p) => p.id === rota.pontoId)?.nome ?? 'Sem nome'} ·{' '}
           <strong>
             {rota.estimada ? '≈ ' : ''}
             {formatarKm(rota.distanciaKm)}
@@ -160,7 +160,7 @@ export function PainelFornecedores(props: Props) {
 
   return (
     <section className="secao">
-      <h2>Fornecedores</h2><label><input type="checkbox" checked={props.soCadastrados} onChange={e=>props.aoFiltrar(e.target.checked)}/> Usar só cadastrados</label><p className="dica">Somente registros conferidos e compatíveis entram automaticamente no carbono. Pontos mapeados são candidatos de pesquisa.</p>
+      <h2>Fornecedores</h2><label><input type="checkbox" checked={props.soCadastrados} onChange={e=>props.aoFiltrar(e.target.checked)}/> Usar só cadastrados</label><p className="dica">Somente registros conferidos e compatíveis entram automaticamente no carbono. Pontos mapeados são candidatos de pesquisa; suas rotas exploratórias não entram automaticamente no inventário.</p>
 
       <label htmlFor="raio">Raio de busca a partir do centro do lote</label>
       <select id="raio" value={raioKm} onChange={(e) => aoMudarRaio(Number(e.target.value))}>
@@ -232,7 +232,7 @@ export function PainelFornecedores(props: Props) {
             <p className="dica">
               A lista mostra a distância em linha reta. Para cada categoria, a rota usa o ponto ativo com a menor
               distância por estrada, entre os {CANDIDATOS_POR_CATEGORIA} mais próximos em linha reta. Desmarque um ponto
-              para tirá-lo do cálculo; no mapa, clique no ponto.
+              para retirá-lo da seleção de rotas; no mapa, clique no ponto.
             </p>
             <p className="fonte">
               Rotas: OSRM, servidor de demonstração da FOSSGIS · dados © colaboradores do OpenStreetMap ·{' '}
