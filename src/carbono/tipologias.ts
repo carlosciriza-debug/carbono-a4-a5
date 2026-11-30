@@ -16,6 +16,14 @@ export function areaCompativel(e:Edificio,c:Caso):number|null{
 export function casoEscolhido(e:Edificio,id:IdSistema){return CASOS.find(c=>c.id===e.casosTipologia?.[id]&&c.tipologia===e.tipologia&&c.sistema===id)}
 const categorias:Record<string,Material['categoria']>={'concreto':'concreto','concreto-lajes':'concreto','concreto-fundacao':'concreto','aco-armadura':'aco','armadura-fundacao':'aco','aco-estrutural':'aco','aco-ligacoes':'aco','madeira-estrutural':'madeira','madeira-cobertura':'madeira','osb':'madeira'}
 const perdas=new Map(SISTEMAS.flatMap(s=>s.materiais).map(m=>[m.id,m]))
+type QuantidadePropria=NonNullable<Edificio['quantidadesProprias']>[string]
+export function errosQuantidadePropria(q:QuantidadePropria):string[]{
+ const erros:string[]=[]
+ if(!Number.isFinite(q.kg)||q.kg<0)erros.push('Informe uma massa finita maior ou igual a zero.')
+ if(typeof q.fonte!=='string'||!q.fonte.trim())erros.push('Informe a origem do quantitativo.')
+ if(typeof q.escopo!=='string'||!q.escopo.trim())erros.push('Informe o escopo do quantitativo.')
+ return erros
+}
 export function sistemasTipologia(e:Edificio):Sistema[]{
  return SISTEMAS.map(s=>{
  const c=casoEscolhido(e,s.id),area=c?areaCompativel(e,c):null
@@ -23,9 +31,11 @@ export function sistemasTipologia(e:Edificio):Sistema[]{
  const inserir=(id:string,nome:string,f:Fator)=>{const p=perdas.get(id);materiais.set(id,{id,nome,categoria:categorias[id]??'concreto',intensidade:f,perda:p?.perda??pendente('perda específica não documentada'),basePerda:p?.basePerda??'desconhecida',excedenteResiduo:p?.excedenteResiduo??false,areaReferenciaM2:area,origemQuantidade:f.fonte})}
  for(const m of s.materiais)inserir(m.id,m.nome,pendente('quantitativo compatível não selecionado'))
  if(c)for(const m of c.materiais){const f=REGISTROS[m.registro];const permitido=area!==null&&['REFERENCIA','CENARIO_CALCULADO'].includes(f.status_evidencia)&&(!m.cond||(m.cond==='radier'&&e.aceitarRadier)||(m.cond==='envoltoria'&&e.escopoTipologia!=='S1'&&e.escopoTipologia!==undefined));inserir(m.id,m.nome,permitido?f:{...f,valor:null,nota:'Bloqueado: área, altura, escopo ou premissa incompatível. '+f.nota})}
- for(const [key,q] of Object.entries(e.quantidadesProprias??{})){const [sid,id]=key.split(':');if(sid!==s.id||!categorias[id]||!Number.isFinite(q.kg)||q.kg<0||!q.fonte.trim()||!q.escopo.trim())continue
+ for(const [key,q] of Object.entries(e.quantidadesProprias??{})){const [sid,id]=key.split(':');if(sid!==s.id||!Object.prototype.hasOwnProperty.call(categorias,id))continue
  if(!materiais.has(id))inserir(id,id,pendente('entrada própria'))
- const m=materiais.get(id)!;materiais.set(id,{...m,massaPropriaKg:q.kg,origemQuantidade:'Usuário: '+q.fonte+' · '+q.escopo,intensidade:pendente('massa absoluta própria'),basePerda:q.base==='entregue'?'ja_incluida':'liquida',perda:{valor:q.perda,unidade:'fração',fonte:'Usuário: '+q.fonte,url:'',ano:null,verificado:false},excedenteResiduo:q.residuoConfirmado})
+ const m=materiais.get(id)!;const erros=errosQuantidadePropria(q)
+ if(erros.length){materiais.set(id,{...m,massaPropriaKg:undefined,intensidade:pendente('quantitativo próprio inválido: '+erros.join(' ')),origemQuantidade:'Usuário — pendente: '+erros.join(' '),perda:pendente('quantitativo próprio inválido'),basePerda:'desconhecida',excedenteResiduo:false,areaReferenciaM2:null});continue}
+ materiais.set(id,{...m,massaPropriaKg:q.kg,origemQuantidade:'Usuário: '+q.fonte+' · '+q.escopo,intensidade:pendente('massa absoluta própria'),basePerda:q.base==='entregue'?'ja_incluida':'liquida',perda:{valor:q.perda,unidade:'fração',fonte:'Usuário: '+q.fonte,url:'',ano:null,verificado:false},excedenteResiduo:q.residuoConfirmado})
  }
  return {...s,materiais:[...materiais.values()],avisoInventario:'Quantitativo parcial — '+(c?.pendencias??'Selecione caso e área compatíveis.'),referenciaA1A3:c?.referencia&&area!==null?REGISTROS[c.referencia]:pendente('referência compatível indisponível'),areaReferenciaA1A3M2:area}
  })
