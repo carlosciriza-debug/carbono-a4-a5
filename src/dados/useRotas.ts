@@ -127,5 +127,6 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
     })
   }
 
-  return { rotas, estado, tentarDeNovo }
+  const distanciasCenario=useMemo(()=>{const m=new Map<string,DistanciaEstrada>();if(chave)for(const p of pontos){const d=distancias.get(chave+'|'+p.id);if(d)m.set(p.id,d)}return m},[chave,pontos,distancias])
+  return { rotas, estado, tentarDeNovo, distanciasCenario }
 }
