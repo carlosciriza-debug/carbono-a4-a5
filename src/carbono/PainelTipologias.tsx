@@ -1,5 +1,5 @@
 import type { Edificio } from '../compartilhado/terreno'
-import { CASOS,casoEscolhido,massaPrevista,sistemasTipologia } from './tipologias'
+import { CASOS,casoEscolhido,massaPrevista,sistemasTipologia,errosQuantidadePropria } from './tipologias'
 type Props={edificio:Edificio;aoMudar:(e:Edificio)=>void}
 export function PainelTipologias({edificio:e,aoMudar}:Props){
  const set=(p:Partial<Edificio>)=>aoMudar({...e,...p})
@@ -17,6 +17,7 @@ export function PainelTipologias({edificio:e,aoMudar}:Props){
  {c&&<p className="dica">Base: {c.baseArea}. {c.bloqueado?'Conversão automática bloqueada. ':''}{c.pendencias}</p>}
  {s.materiais.map(m=>{const key=s.id+':'+m.id,q=e.quantidadesProprias?.[key];const change=(p:Partial<NonNullable<Edificio['quantidadesProprias']>[string]>)=>set({quantidadesProprias:{...e.quantidadesProprias,[key]:{kg:NaN,fonte:'',escopo:'S1 parcial',base:'liquida',perda:null,residuoConfirmado:false,...q,...p}}});return <div key={key}><p><strong>{m.nome}</strong>: {massaPrevista(m,e)===null?'pendente':massaPrevista(m,e)!.toLocaleString('pt-BR',{maximumFractionDigits:3})+' kg'} · {m.origemQuantidade}</p>{m.intensidade.valor!==null&&<p className="fonte">{m.intensidade.valor} kg/m² · {m.intensidade.pagina} · {m.intensidade.url}</p>}
  <label><input type="checkbox" checked={q!==undefined} onChange={x=>{if(x.target.checked)change({});else{const n={...e.quantidadesProprias};delete n[key];set({quantidadesProprias:n})}}}/> Quantitativo próprio (substitui referência)</label>
+ {q&&errosQuantidadePropria(q).length>0&&<p className="aviso-fixo" role="alert">Quantitativo próprio pendente. {errosQuantidadePropria(q).join(' ')} A referência só retorna ao desmarcar a opção.</p>}
  {q&&<><label>Massa kg <input type="number" min="0" step="any" value={Number.isFinite(q.kg)?q.kg:''} onChange={x=>change({kg:x.target.value===''?NaN:Number(x.target.value)})}/></label><label>Origem <input value={q.fonte} onChange={x=>change({fonte:x.target.value})}/></label><label>Escopo <input value={q.escopo} onChange={x=>change({escopo:x.target.value})}/></label><label>Base <select value={q.base} onChange={x=>change({base:x.target.value as 'liquida'|'entregue'})}><option value="liquida">Massa líquida</option><option value="entregue">Já entregue (não somar perda)</option></select></label><label>Perda sobre líquida (fração) <input type="number" min="0" max=".99" step="any" value={q.perda??''} onChange={x=>change({perda:x.target.value===''?null:Number(x.target.value)})}/></label><label><input type="checkbox" checked={q.residuoConfirmado} onChange={x=>change({residuoConfirmado:x.target.checked})}/> Todo excedente é resíduo</label></>}
  </div>})}</details>})}
  </section>
