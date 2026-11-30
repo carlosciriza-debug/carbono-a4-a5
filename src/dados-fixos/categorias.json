@@ -4,49 +4,73 @@
     {
       "id": "concreto",
       "nome": "Concreto e cimento",
-      "usadaEm": ["A4"],
-      "cor": "#0072B2",
+      "usadaEm": [
+        "A4"
+      ],
+      "cor": "#62686E",
       "letra": "C",
-      "filtros": ["[\"man_made\"=\"works\"][\"product\"~\"concrete|cement\",i]"]
+      "filtros": [
+        "[\"man_made\"=\"works\"][\"product\"~\"concrete|cement\",i]"
+      ]
     },
     {
       "id": "aco",
       "nome": "Aço",
-      "usadaEm": ["A4"],
-      "cor": "#D55E00",
+      "usadaEm": [
+        "A4"
+      ],
+      "cor": "#286B91",
       "letra": "A",
-      "filtros": ["[\"man_made\"=\"works\"][\"product\"~\"steel\",i]"]
+      "filtros": [
+        "[\"man_made\"=\"works\"][\"product\"~\"steel\",i]"
+      ]
     },
     {
       "id": "madeira",
       "nome": "Madeira",
-      "usadaEm": ["A4"],
-      "cor": "#009E73",
+      "usadaEm": [
+        "A4"
+      ],
+      "cor": "#A45C32",
       "letra": "M",
-      "filtros": ["[\"craft\"=\"sawmill\"]", "[\"shop\"=\"trade\"][\"trade\"=\"timber\"]"]
+      "filtros": [
+        "[\"craft\"=\"sawmill\"]",
+        "[\"shop\"=\"trade\"][\"trade\"=\"timber\"]"
+      ]
     },
     {
       "id": "agregados",
       "nome": "Agregados",
-      "usadaEm": ["A4"],
-      "cor": "#E69F00",
+      "usadaEm": [
+        "A4"
+      ],
+      "cor": "#B99A42",
       "letra": "G",
-      "filtros": ["[\"landuse\"=\"quarry\"]"]
+      "filtros": [
+        "[\"landuse\"=\"quarry\"]"
+      ]
     },
     {
       "id": "geral",
       "nome": "Material de construção em geral",
-      "usadaEm": ["A4"],
+      "usadaEm": [
+        "A4"
+      ],
       "reserva": true,
-      "cor": "#CC79A7",
+      "cor": "#397C68",
       "letra": "L",
-      "filtros": ["[\"shop\"=\"trade\"][\"trade\"=\"building_materials\"]", "[\"shop\"=\"doityourself\"]"]
+      "filtros": [
+        "[\"shop\"=\"trade\"][\"trade\"=\"building_materials\"]",
+        "[\"shop\"=\"doityourself\"]"
+      ]
     },
     {
       "id": "residuos",
       "nome": "Destino de resíduos",
-      "usadaEm": ["A5"],
-      "cor": "#56B4E9",
+      "usadaEm": [
+        "A5"
+      ],
+      "cor": "#875477",
       "letra": "R",
       "filtros": [
         "[\"landuse\"=\"landfill\"]",

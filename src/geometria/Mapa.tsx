@@ -42,6 +42,13 @@ export type RotaNoMapa = {
   estimada: boolean
   /** Peso da rota no total A4 + A5 de cada sistema, já em texto. */
   peso: string
+  categoriaId?: Ponto['categoria']
+  massaT?: number|null
+  carbono?: number|null
+  unidadeCarbono?: string
+  pontoId?:string
+  esquematica?:boolean
+  rotulo?:string
   geometria: Feature<LineString>
 }
 
@@ -71,6 +78,8 @@ function colecaoDePontos(pontos: Ponto[]): FeatureCollection<Point> {
         categoria: CATEGORIA_POR_ID[p.categoria].nome,
         ativo: p.ativo,
         proprio: p.origem === 'usuario',
+        tipo:p.tipo??'nao_classificado',
+        cadastrado:p.situacao==='cadastrado'&&!!p.conferencia,
       },
     })),
   }
@@ -86,7 +95,9 @@ function colecaoDeRotas(rotas: RotaNoMapa[]): FeatureCollection<LineString> {
         cor: r.cor,
         nomePonto: r.nomePonto,
         distanciaKm: r.distanciaKm,
-        estimada: r.estimada,
+        estimada: r.estimada||!!r.esquematica,
+        rotulo:r.rotulo??((r.estimada?'≈ ':'')+r.distanciaKm.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km'),
+        massa:r.massaT??null, carbono:r.carbono??null, unidade:r.unidadeCarbono??'',
         peso: r.peso,
       },
     })),
@@ -101,7 +112,9 @@ function textoRota(p: Record<string, unknown>): HTMLElement {
   const linhas = [
     String(p.nomePonto),
     `${Number(p.distanciaKm).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km${p.estimada ? ' (estimado)' : ' por estrada'}`,
-    `Peso no total A4 + A5: ${p.peso}`,
+    String(p.peso),
+    p.massa==null?'Massa pendente':String(p.massa)+' t',
+    p.carbono==null?'Carbono pendente':String(p.carbono)+' '+String(p.unidade),
   ].map((t) => {
     const linha = document.createElement('p')
     linha.textContent = t
@@ -118,6 +131,7 @@ function conteudoPopup(propriedades: Record<string, unknown>, aoAlternar: () => 
   nome.textContent = String(propriedades.nome)
   const detalhe = document.createElement('p')
   detalhe.textContent = `${propriedades.categoria}${propriedades.proprio ? ' · fornecedor próprio' : ' · OpenStreetMap'}`
+  detalhe.textContent += ' · '+String(propriedades.tipo)+' · '+(propriedades.cadastrado?'cadastrado':'não conferido')
   const botao = document.createElement('button')
   botao.type = 'button'
   botao.textContent = propriedades.ativo ? 'Desligar' : 'Ligar'
@@ -185,12 +199,13 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': ['get', 'cor'],
-            'line-width': 4,
+            'line-width': estimada?1.25:2.5,
             'line-opacity': 0.85,
-            ...(estimada ? { 'line-dasharray': [1, 2] } : {}),
+            ...(estimada ? { 'line-dasharray': [4, 3] } : {}),
           },
         })
       }
+      m.addLayer({id:'rotas-rotulos',type:'symbol',source:'rotas',layout:{'symbol-placement':'line-center','text-field':['get','rotulo'],'text-font':['Noto Sans Bold'],'text-size':12},paint:{'text-color':'#000000','text-halo-color':'#ffffff','text-halo-width':2}})
       const dicaRota = new Popup({ closeButton: false, closeOnClick: false, offset: 8 })
       for (const camada of ['rotas-estrada', 'rotas-estimadas']) {
         m.on('mousemove', camada, (e) => {
@@ -212,12 +227,12 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
         type: 'circle',
         source: 'pontos',
         paint: {
-          'circle-radius': ['case', ['get', 'proprio'], 9, 8],
+          'circle-radius': 17,
           'circle-color': ['get', 'cor'],
           'circle-opacity': ['case', ['get', 'ativo'], 1, 0.3],
           // Fornecedor próprio ganha contorno preto para se distinguir dos pontos do OpenStreetMap.
           'circle-stroke-color': ['case', ['get', 'proprio'], PRETO, '#ffffff'],
-          'circle-stroke-width': ['case', ['get', 'proprio'], 2.5, 1.5],
+          'circle-stroke-width': ['case', ['get', 'cadastrado'], 4, ['get', 'proprio'], 2.5, 1.5],
           'circle-stroke-opacity': ['case', ['get', 'ativo'], 1, 0.4],
         },
       })
@@ -226,9 +241,9 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
         type: 'symbol',
         source: 'pontos',
         layout: {
-          'text-field': ['get', 'letra'],
+          'text-field': ['concat',['get','letra'],['case',['get','cadastrado'],'✓',['get','ativo'],'','/']],
           'text-font': ['Noto Sans Bold'],
-          'text-size': 10,
+          'text-size': 13,
           'text-allow-overlap': true,
           'text-ignore-placement': true,
         },
@@ -267,10 +282,10 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
         modes: [
           new TerraDrawPolygonMode({
             styles: {
-              fillColor: PRETO,
-              fillOpacity: 0.08,
-              outlineColor: PRETO,
-              outlineWidth: 2,
+              fillColor: '#E8B923',
+              fillOpacity: 0.24,
+              outlineColor: '#E8B923',
+              outlineWidth: 1,
               closingPointColor: PRETO,
               closingPointOutlineColor: '#ffffff',
             },
@@ -285,9 +300,9 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
               },
             },
             styles: {
-              selectedPolygonColor: PRETO,
-              selectedPolygonFillOpacity: 0.12,
-              selectedPolygonOutlineColor: PRETO,
+              selectedPolygonColor: '#E8B923',
+              selectedPolygonFillOpacity: 0.24,
+              selectedPolygonOutlineColor: '#E8B923',
               selectedPolygonOutlineWidth: 2,
               selectionPointColor: '#ffffff',
               selectionPointOutlineColor: PRETO,
