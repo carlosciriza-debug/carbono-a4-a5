@@ -8,6 +8,14 @@ export const D6={
  nox:{valor:0.083,unidade:'g/km',id:'pol_ineavar_semipesado_2024_nox_g_km',fonte:'MMA/MT INEAVAR 2025; CETESB 2025; modelo 2024',ano:2025,verificado:false},
  mp:{valor:0.003,unidade:'g/km',id:'pol_ineavar_semipesado_2024_mp_comb_g_km',fonte:'MMA/MT INEAVAR 2025; CETESB 2025; modelo 2024',ano:2025,verificado:false}
 } as const
+// D6.7, metodologia §4; cenários agregados, sem retorno adicional.
+export const ENERGIA_MODAL={ferroviario:{cg:.20853438,gsna:.10233306,gsa:.228579,gl:.3200106},hidroviario:{cg:{baixa:.09433284,media:.10114776,alta:.13737444},gsna:{baixa:.0322812,media:.0466284,alta:.07568148},gsa:{baixa:.0322812,media:.0466284,alta:.07568148},gl:{baixa:.06348636,media:.06922524,alta:.09433284}},cabotagem:{cg:.118141896,gsna:.057712812,gsa:.057712812,gl:.06295302}} as const
+export const FRETE_A={ '2c':[4.0738,451.84],'3c':[5.2177,541.86],'2s3':[6.8284,657.56],'3s3':[7.5347,671.93]} as const
+export function energiaModal(c:ConfigTransporte,m:number,k:number):number|null{
+ if(c.retorno!=='agregado'||c.energia!=='diesel')return null
+ const f=c.modo==='ferroviario'?ENERGIA_MODAL.ferroviario[c.grupo]:c.modo==='hidroviario'?ENERGIA_MODAL.hidroviario[c.grupo]?.[c.restricao]:c.modo==='cabotagem'?ENERGIA_MODAL.cabotagem[c.grupo]:null
+ return f==null?null:m*k*f
+}
 export type AceiteD6={energia:boolean;frete:boolean;poluentes:boolean}
 export const SEM_ACEITE:AceiteD6={energia:false,frete:false,poluentes:false}
 export type Indicadores={energia:number|null;frete:number|null;nox:number|null;mpComb:number|null;avisos:string[]}
@@ -25,14 +33,24 @@ export function calcularIndicadores(d:DetalheMaterial,c:ConfigTransporte|undefin
  if(a.energia){r.energia=m*k*D6.bev.valor;r.avisos.push('Energia na tomada, perda 10%; frota alimentos/bebidas; cenário não representativo de construção.')}
  return r
  }
+ if(c.modo==='ferroviario'||c.modo==='hidroviario'||c.modo==='cabotagem'){
+ if(a.energia){r.energia=energiaModal(c,m,k);r.avisos.push('D6.7 §4: cenário agregado histórico ANTT/EPL-IEMA; B15 hipotético / MDO-HFO proxy; cabotagem total principal + auxiliar, sem transbordo ou retorno extra.')}
+ r.avisos.push('Frete e poluentes modais pendentes de enquadramento específico; não misturar teto, frete médio e preço contratado.')
+ return r
+ }
  if(c.modo!=='rodoviario'||c.energia!=='diesel'||!valido(c.cargaT)||c.cargaT===0){r.avisos.push('D6: combinação não implementada ou sem fator compatível.');return r}
  const q=c.cargaT,santos=c.veiculo==='santos'
  const km=atividade(m,q,k,santos)
  const rendimento=fator(santos?'retorno_santos_rendimento_carregado':'diesel_'+c.veiculo+'_rendimento_antt')?.valor
  const razao=fator('retorno_santos_razao_consumo_vazio_carregado')?.valor
  if(a.energia&&valido(rendimento)&&rendimento>0&&(!santos||valido(razao))){r.energia=km/rendimento*D6.pci.valor*(santos?1+Number(c.retorno)/100*razao!:1);r.avisos.push('Energia final B15; mesma atividade F10; fator não verificado.')}
- if(c.veiculo==='2c'&&c.grupo==='cg'&&c.retorno==='agregado'&&d.categoria!=='concreto'&&d.categoria!=='residuos'&&a.frete){r.frete=Math.ceil(m/q)*(k*D6.ccd.valor+D6.cc.valor);r.avisos.push('Piso histórico ANTT tabela A, 2 eixos, carga geral, contratação exclusiva; viagens inteiras, sem pedágio ou retorno obrigatório; não é cotação vigente. Não somar combustível.')}
+ if(c.veiculo in FRETE_A&&c.grupo==='cg'&&c.retorno==='agregado'&&d.categoria!=='concreto'&&d.categoria!=='residuos'&&a.frete){const [ccd,cc]=FRETE_A[c.veiculo as keyof typeof FRETE_A];r.frete=Math.ceil(m/q)*(k*ccd+cc);r.avisos.push('Piso histórico ANTT tabela A, eixos do veículo, carga geral, contratação exclusiva; viagens inteiras, sem pedágio ou retorno obrigatório; não é cotação vigente. Não somar combustível.')}
  if(c.veiculo==='2c'&&c.retorno==='agregado'&&a.poluentes){r.nox=km*D6.nox.valor/1000;r.mpComb=km*D6.mp.valor/1000;r.avisos.push('Proxy semipesado modelo 2024, escapamento; correspondência DNIT provisória. Desgaste e ressuspensão excluídos.')}
  return r
 }
 export function subtotalIndicadores(linhas:Indicadores[],chave:typeof CHAVES[number]){const v=linhas.map(l=>l[chave]);const ok=v.filter((n):n is number=>n!==null);return {valor:ok.length?ok.reduce((a,b)=>a+b,0):null,pendentes:v.length-ok.length}}
+
+export function indicadoresSistema(r:import('../compartilhado/terreno').ResultadoSistema,s:import('./calculo').Sistema,configs:Record<string,ConfigTransporte>,aceite:AceiteD6){
+ const linhas=r.detalhamento.map(d=>{const mat=s.materiais.find(m=>m.nome===d.material);const id=d.modulo==='A5 terra'?'solo':mat?(d.modulo==='A4'?mat.id:'residuo:'+mat.id):'';return calcularIndicadores(d,configs[id],aceite)})
+ return {linhas,subtotais:(['A4','A5'] as const).flatMap(modulo=>CHAVES.map(indicador=>({modulo,indicador,...subtotalIndicadores(linhas.filter((_,j)=>modulo==='A4'?r.detalhamento[j].modulo==='A4':r.detalhamento[j].modulo!=='A4'),indicador)})))}
+}
