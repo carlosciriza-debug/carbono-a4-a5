@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { calcularSistema, fatoresNaoVerificados } from './carbono/calculo'
 import { PainelEdificio } from './carbono/PainelEdificio'
 import { PainelResultado } from './carbono/PainelResultado'
-import { montarPremissas, pesoPorPonto, totalA4A5 } from './carbono/resultado'
+import { montarPremissas } from './carbono/resultado'
 import { sistemasTipologia } from './carbono/tipologias'
 import { PainelTipologias } from './carbono/PainelTipologias'
 import { PainelCenarios } from './carbono/PainelCenarios'
 import { INSTRUCAO_INICIAL, NOME_APP } from './compartilhado/app'
 import { CATEGORIA_POR_ID } from './compartilhado/categorias'
 import { type Fator, FATORES } from './compartilhado/fatores'
-import type { Edificio, IdCategoria, IdSistema, Rota, Transportes } from './compartilhado/terreno'
+import type { Edificio, IdCategoria, IdSistema, Transportes } from './compartilhado/terreno'
 import {
   type BaseFornecedores,
   carregarBase,
@@ -123,31 +123,22 @@ function App() {
     fatoresNaoVerificados(Object.fromEntries(Object.entries(FATORES).filter(([k])=>k!=='veiculos')) as Record<string,Fator>, sistemas).length > 0
 
   const rotasNoMapa = useMemo(() => {
-    const pesos = resultados.map((r) => ({ pesos: pesoPorPonto(r), total: totalA4A5(r) }))
-    return (Object.entries(rotas) as [IdCategoria, Rota][]).flatMap(([categoria, r]) => {
-      const ponto = pontos.find((p) => p.id === r.pontoId)
-      if (!r.geometria || !ponto) return []
-      const peso = sistemas.map((s, i) => {
-        const { pesos: porPonto, total } = pesos[i] ?? { pesos: new Map<string,number>(), total: null }
-        const kg = porPonto.get(r.pontoId)
-        if (!kg || !total) return null
-        return `${s.nome} ${((kg / total) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}%`
-      })
-        .filter(Boolean)
-        .join(' · ')
-      return [
-        {
-          categoria: CATEGORIA_POR_ID[categoria].nome,
-          cor: CATEGORIA_POR_ID[categoria].cor,
-          nomePonto: ponto.nome ?? 'Sem nome',
-          distanciaKm: r.distanciaKm,
-          estimada: r.estimada,
-          peso: peso || 'não entra no cálculo',
-          geometria: r.geometria,
-        } satisfies RotaNoMapa,
-      ]
-    })
-  }, [rotas, pontos, resultados,sistemas])
+    if(!lote)return []
+    const vistos=new Set<string>()
+    return resultados.flatMap(r=>r.detalhamento.flatMap(d=>{
+      if(!d.pontoId||d.distanciaKm===null||d.kgCO2e===null||d.massaT===0)return []
+      const chave=d.pontoId+'|'+d.categoria+'|'+d.modulo
+      if(vistos.has(chave))return []
+      vistos.add(chave)
+      const p=pontos.find(p=>p.id===d.pontoId)
+      const ref=REFERENCIAS.find(r=>'d5/'+chaveReferencia(r)===d.pontoId)
+      const coords=p?.coordenadas??ref?.coords
+      if(!coords)return []
+      const rota=Object.values(rotas).find(r=>r.pontoId===d.pontoId&&r.distanciaKm===d.distanciaKm)
+      const geometria=rota?.geometria??{type:'Feature' as const,properties:{},geometry:{type:'LineString' as const,coordinates:d.modulo==='A4'?[coords,lote.centro]:[lote.centro,coords]}}
+      return [{categoria:CATEGORIA_POR_ID[d.categoria].nome,cor:CATEGORIA_POR_ID[d.categoria].cor,nomePonto:p?.nome??ref?.nome??'Sem nome',distanciaKm:d.distanciaKm,estimada:d.estimada,peso:rota?.geometria?'parcela calculada':'traçado esquemático — parcela calculada',geometria} satisfies RotaNoMapa]
+    }))
+  },[lote,rotas,pontos,resultados])
 
   function editarProprio(id: string, nome: string, categoria: IdCategoria) {
     mudarPreferencias((p) => ({
