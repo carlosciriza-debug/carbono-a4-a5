@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest'
+import {REFERENCIAS,rotaReferencia} from './referenciaD5'
+describe('D5 referências',()=>{it('cinco candidatos, sem RCC',()=>{expect(REFERENCIAS).toHaveLength(5);expect(REFERENCIAS.every(r=>!r.produto.startsWith('rcc_'))).toBe(true)});it('aceite específico, raio e NF local',()=>{expect(rotaReferencia([-42.5317,-22.2819],50,'concreto_usinado','D54-C08:concreto_usinado',1.23)?.estimada).toBe(true);expect(rotaReferencia([-43.2,-22.9],200,'concreto_usinado','D54-C08:concreto_usinado',1.23)).toBeNull();expect(rotaReferencia([-42.5317,-22.2819],50,'aco_armadura','',1.23)).toBeNull()})})

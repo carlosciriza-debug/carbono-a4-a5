@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { calcularSistema, fatoresNaoVerificados } from './carbono/calculo'
 import { PainelEdificio } from './carbono/PainelEdificio'
 import { PainelResultado } from './carbono/PainelResultado'
-import { montarPremissas, pesoPorPonto, totalA4A5 } from './carbono/resultado'
+import { montarPremissas } from './carbono/resultado'
 import { sistemasTipologia } from './carbono/tipologias'
 import { PainelTipologias } from './carbono/PainelTipologias'
 import { PainelCenarios } from './carbono/PainelCenarios'
 import { INSTRUCAO_INICIAL, NOME_APP } from './compartilhado/app'
 import { CATEGORIA_POR_ID } from './compartilhado/categorias'
 import { type Fator, FATORES } from './compartilhado/fatores'
-import type { Edificio, IdCategoria, IdSistema, Rota, Transportes } from './compartilhado/terreno'
+import type { Edificio, IdCategoria, IdSistema, Transportes } from './compartilhado/terreno'
 import {
   type BaseFornecedores,
   carregarBase,
@@ -30,6 +30,10 @@ import {
   type Preferencias,
   salvarPreferencias,
 } from './dados/preferencias'
+import {cadastrado} from './dados/elegibilidade'
+import {PainelRegistroD5} from './dados/PainelRegistroD5'
+import {REFERENCIAS,chaveReferencia,rotaReferencia} from './dados/referenciaD5'
+import {selecionarProduto} from './dados/selecionarProduto'
 import { useRotas } from './dados/useRotas'
 import { type ControleMapa, Mapa, type RotaNoMapa } from './geometria/Mapa'
 import { PainelTerreno } from './geometria/PainelTerreno'
@@ -47,6 +51,8 @@ function baixarArquivo(nome: string, conteudo: string) {
 
 import { PainelTransporte } from './carbono/PainelTransporte'
 function App() {
+  const [aceitesD5,setAceitesD5]=useState<Record<string,string>>({})
+  const [soCadastrados,setSoCadastrados]=useState(false)
   const [transportes,setTransportes]=useState<Transportes>({})
   const mapa = useRef<ControleMapa>(null)
   const [lote, setLote] = useState<Lote | null>(null)
@@ -88,24 +94,27 @@ function App() {
     setSalvouNoNavegador(salvarPreferencias(novas))
   }
 
-  const pontos = useMemo(
+  const todosPontos = useMemo(
     () =>
       base && lote
-        ? combinarPontos(pontosNoRaio(base, lote.centro, raioKm), preferencias.proprios, preferencias.desligados, lote.centro)
+        ? combinarPontos(pontosNoRaio(base, lote.centro, raioKm), preferencias.proprios, preferencias.desligados, lote.centro).map(p=>({...p,...preferencias.classificacoes?.[p.id]}))
         : [],
     [base, lote, raioKm, preferencias],
   )
 
+  const pontos=useMemo(()=>soCadastrados?todosPontos.filter(cadastrado):todosPontos,[todosPontos,soCadastrados])
   const { rotas, estado: estadoRotas, tentarDeNovo: tentarRotasDeNovo,distanciasCenario } = useRotas(lote?.centro ?? null, pontos)
 
   // F5: recalcula quando mudam lote, área, volume de terra, raio, pontos ativos ou fornecedores próprios
   // (tudo isso chega aqui pelas rotas e pelo edifício).
+  const chaveLote=lote?JSON.stringify([lote.centro,raioKm,edificio,transportes]):''
+  const rotaProduto=(produto:string|null)=>{const normal=selecionarProduto(pontos,distanciasCenario,raioKm,produto,'proximo',FATORES.tortuosidade.valor);if(soCadastrados||!lote||!produto)return normal;const chave=aceitesD5[chaveLote+'|'+produto];return chave?rotaReferencia(lote.centro,raioKm,produto,chave,FATORES.tortuosidade.valor):normal}
   const sistemas=useMemo(()=>sistemasTipologia(edificio),[edificio])
   const materiaisTransporte=[...new Map(sistemas.flatMap(s=>s.materiais).map(m=>[m.id,{id:m.id,nome:m.nome}])).values()]
   const configuracoesTransporte=[...materiaisTransporte,...materiaisTransporte.map(m=>({id:'residuo:'+m.id,nome:'Resíduo — '+m.nome})),{id:'solo',nome:'Solo escavado'}]
   const resultados = useMemo(
-    () => (lote ? sistemas.map((s) => calcularSistema(s, edificio, rotas, FATORES, transportes)) : []),
-    [lote, edificio, rotas, transportes,sistemas],
+    () => (lote ? sistemas.map((s) => calcularSistema(s, edificio, rotas, FATORES, transportes,{pontos,rota:rotaProduto})) : []),
+    [lote, edificio, rotas, transportes,sistemas,pontos,distanciasCenario,raioKm,aceitesD5,soCadastrados,chaveLote],
   )
   const premissas = useMemo(
     () => (lote ? montarPremissas(sistemas, resultados, FATORES, rotas, edificio.volumeTerraM3) : []),
@@ -115,31 +124,22 @@ function App() {
     fatoresNaoVerificados(Object.fromEntries(Object.entries(FATORES).filter(([k])=>k!=='veiculos')) as Record<string,Fator>, sistemas).length > 0
 
   const rotasNoMapa = useMemo(() => {
-    const pesos = resultados.map((r) => ({ pesos: pesoPorPonto(r), total: totalA4A5(r) }))
-    return (Object.entries(rotas) as [IdCategoria, Rota][]).flatMap(([categoria, r]) => {
-      const ponto = pontos.find((p) => p.id === r.pontoId)
-      if (!r.geometria || !ponto) return []
-      const peso = sistemas.map((s, i) => {
-        const { pesos: porPonto, total } = pesos[i] ?? { pesos: new Map<string,number>(), total: null }
-        const kg = porPonto.get(r.pontoId)
-        if (!kg || !total) return null
-        return `${s.nome} ${((kg / total) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}%`
-      })
-        .filter(Boolean)
-        .join(' · ')
-      return [
-        {
-          categoria: CATEGORIA_POR_ID[categoria].nome,
-          cor: CATEGORIA_POR_ID[categoria].cor,
-          nomePonto: ponto.nome ?? 'Sem nome',
-          distanciaKm: r.distanciaKm,
-          estimada: r.estimada,
-          peso: peso || 'não entra no cálculo',
-          geometria: r.geometria,
-        } satisfies RotaNoMapa,
-      ]
-    })
-  }, [rotas, pontos, resultados,sistemas])
+    if(!lote)return []
+    const vistos=new Set<string>()
+    return resultados.flatMap(r=>r.detalhamento.flatMap(d=>{
+      if(!d.pontoId||d.distanciaKm===null||d.kgCO2e===null||d.massaT===0)return []
+      const chave=d.pontoId+'|'+d.categoria+'|'+d.modulo
+      if(vistos.has(chave))return []
+      vistos.add(chave)
+      const p=pontos.find(p=>p.id===d.pontoId)
+      const ref=REFERENCIAS.find(r=>'d5/'+chaveReferencia(r)===d.pontoId)
+      const coords=p?.coordenadas??ref?.coords
+      if(!coords)return []
+      const rota=Object.values(rotas).find(r=>r.pontoId===d.pontoId&&r.distanciaKm===d.distanciaKm)
+      const geometria=rota?.geometria??{type:'Feature' as const,properties:{},geometry:{type:'LineString' as const,coordinates:d.modulo==='A4'?[coords,lote.centro]:[lote.centro,coords]}}
+      return [{categoria:CATEGORIA_POR_ID[d.categoria].nome,cor:CATEGORIA_POR_ID[d.categoria].cor,nomePonto:p?.nome??ref?.nome??'Sem nome',distanciaKm:d.distanciaKm,estimada:d.estimada,peso:rota?.geometria?'parcela calculada':'traçado esquemático — parcela calculada',geometria} satisfies RotaNoMapa]
+    }))
+  },[lote,rotas,pontos,resultados])
 
   function editarProprio(id: string, nome: string, categoria: IdCategoria) {
     mudarPreferencias((p) => ({
@@ -214,6 +214,7 @@ function App() {
 
         <PainelTipologias edificio={edificio} aoMudar={setEdificio}/>
         <PainelFornecedores
+          soCadastrados={soCadastrados} aoFiltrar={setSoCadastrados} aoClassificar={(id,tipo,c)=>mudarPreferencias(p=>({...p,classificacoes:{...p.classificacoes,[id]:{tipo,situacao:c?'cadastrado':'mapeado',conferencia:c}}}))}
           temLote={lote !== null}
           raioKm={raioKm}
           aoMudarRaio={setRaioKm}
@@ -242,6 +243,7 @@ function App() {
           salvouNoNavegador={salvouNoNavegador}
         />
 
+        <section className="secao"><h2>D5 — Cenários ilustrativos</h2><PainelRegistroD5/><p>68 registros pesquisados; 0 autorizados automaticamente; 5 referências elegíveis. Não são fornecedores verificados. Capacidade desconhecida. Aceite por lote, material e configuração; não aplicado aos extremos F11.</p>{REFERENCIAS.map(r=>{const k=chaveReferencia(r),ativo=aceitesD5[chaveLote+'|'+r.produto]===k;return <details key={k}><summary>{r.nome} — {r.produto}</summary><p>{r.limite}</p><p>{r.fonte}</p><label><input type="checkbox" checked={ativo} disabled={soCadastrados||!lote||!rotaReferencia(lote.centro,raioKm,r.produto,k,FATORES.tortuosidade.valor)} onChange={e=>setAceitesD5(a=>({...a,[chaveLote+'|'+r.produto]:e.target.checked?k:''}))}/> Aceito cenário ilustrativo — fornecedor não verificado; distância estimada, não rota real.</label></details>})}</section>
         <PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
         <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
         <PainelResultado

@@ -1,0 +1,614 @@
+[
+  {
+    "unidade_id": "RJ01",
+    "nome": "Aterro de RCC de Gericinó (COMLURB)",
+    "material": "rcc_concreto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ01",
+    "nome": "Aterro de RCC de Gericinó (COMLURB)",
+    "material": "rcc_solo_limpo",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ02",
+    "nome": "Riofaz Serviços Ambientais Ltda",
+    "material": "rcc_concreto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ02",
+    "nome": "Riofaz Serviços Ambientais Ltda",
+    "material": "rcc_solo_limpo",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ02",
+    "nome": "Riofaz Serviços Ambientais Ltda",
+    "material": "rcc_madeira_limpa",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ03",
+    "nome": "Nova Coferro Comércio e Indústria de Ferro",
+    "material": "rcc_metal",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ04",
+    "nome": "Comércio de Ferro Nossa Sra. da Piedade",
+    "material": "rcc_madeira_limpa",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ05",
+    "nome": "Planeta Fênix Gestão de Resíduos Ltda",
+    "material": "rcc_misto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ06",
+    "nome": "Carvalho Batista Serviços Ltda (CB Entulho)",
+    "material": "rcc_misto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ07",
+    "nome": "LR9 Construções Eireli",
+    "material": "rcc_misto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ08",
+    "nome": "Armando P Mohamed Materiais de Construção Eireli",
+    "material": "rcc_misto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ09",
+    "nome": "Mineração Galacia Eireli-ME",
+    "material": "rcc_concreto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ09",
+    "nome": "Mineração Galacia Eireli-ME",
+    "material": "rcc_solo_limpo",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ10",
+    "nome": "LIEJ Materiais de Construções Ltda",
+    "material": "rcc_concreto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ11",
+    "nome": "Tamoio Mineração S.A.",
+    "material": "rcc_misto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "NF01",
+    "nome": "Papa Entulho NF Serviços Ltda – Fazenda da Lage",
+    "material": "rcc_concreto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "NF01",
+    "nome": "Papa Entulho NF Serviços Ltda – Fazenda da Lage",
+    "material": "rcc_solo_limpo",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "NF02",
+    "nome": "Eco Entulho",
+    "material": "rcc_concreto",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "NF02",
+    "nome": "Eco Entulho",
+    "material": "rcc_solo_limpo",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "NF03",
+    "nome": "Estopas e Resíduos Friburguense (Frirresíduos)",
+    "material": "rcc_metal",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "RJ12",
+    "nome": "Chaco Vaco Transportes Comércio e Beneficiamento de Madeira",
+    "material": "rcc_madeira_limpa",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "BA01",
+    "nome": "Museu Doméstico Multicultural",
+    "material": "rcc_misto",
+    "status_original": "pendente",
+    "cenario_referencia": "nao",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C01",
+    "nome": "Concrevit — Central Caju",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C02",
+    "nome": "Concrevit — Central Jacarepaguá",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C03",
+    "nome": "Concrevit — Central Nova Iguaçu",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C04",
+    "nome": "Concrelagos — Bangu",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C05",
+    "nome": "Concrelagos — Taquara",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C06",
+    "nome": "Supermix — Caju",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C07",
+    "nome": "Supermix — Campo Grande (Pedregoso)",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C08",
+    "nome": "Pedrinco — Nova Friburgo",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "sim",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C09",
+    "nome": "Irmãos Mury — Conselheiro Paulino (central a confirmar)",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-C10",
+    "nome": "Concrelagos — Nova Friburgo (operação a confirmar)",
+    "material": "concreto_usinado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S01",
+    "nome": "Gerdau — Usina Cosigua",
+    "material": "aco_armadura",
+    "status_original": "pendente",
+    "cenario_referencia": "sim",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S01",
+    "nome": "Gerdau — Usina Cosigua",
+    "material": "aco_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S02",
+    "nome": "Gerdau — CD Rio de Janeiro / Corte e Dobra",
+    "material": "aco_armadura",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S03",
+    "nome": "Laçoferro — Bangu",
+    "material": "aco_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S04",
+    "nome": "DGA Comercial — Penha",
+    "material": "aco_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S05",
+    "nome": "Pacifer Ferragens — Paciência",
+    "material": "aco_armadura",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S06",
+    "nome": "Grupo Ferraço — Friburgo",
+    "material": "aco_armadura",
+    "status_original": "pendente",
+    "cenario_referencia": "sim",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S06",
+    "nome": "Grupo Ferraço — Friburgo",
+    "material": "aco_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "sim",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S07",
+    "nome": "Grupo Dafel — Friburgo",
+    "material": "aco_armadura",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D54-S08",
+    "nome": "Gusa Vergalhões — Nova Friburgo",
+    "material": "aco_armadura",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-M01",
+    "nome": "Catonho Madeiras",
+    "material": "madeira_serrada_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-M02",
+    "nome": "Caçula Madeiras",
+    "material": "madeira_serrada_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-M03",
+    "nome": "Demaco Comércio de Madeiras",
+    "material": "madeira_serrada_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-M04",
+    "nome": "Degrau Madeira",
+    "material": "madeira_serrada_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-M05",
+    "nome": "Madeirão das Américas",
+    "material": "madeira_serrada_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-M06",
+    "nome": "Ki-Angelim Madeiras",
+    "material": "madeira_serrada_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-M07",
+    "nome": "Serraria Friburgo Ltda",
+    "material": "madeira_serrada_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-M08",
+    "nome": "Serraria São José de Nova Friburgo S/A",
+    "material": "madeira_serrada_estrutural",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A01",
+    "nome": "Pedracom Pedreiras Ltda ME",
+    "material": "brita",
+    "status_original": "pendente",
+    "cenario_referencia": "sim",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A02",
+    "nome": "Gemini Recicla Ltda",
+    "material": "agregado_reciclado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A03",
+    "nome": "Tamoio Mineração S/A",
+    "material": "brita",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A04",
+    "nome": "Petra Agregados RJ",
+    "material": "areia",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A04",
+    "nome": "Petra Agregados RJ",
+    "material": "brita",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A05",
+    "nome": "Tossati Comércio de Areia",
+    "material": "areia",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A05",
+    "nome": "Tossati Comércio de Areia",
+    "material": "brita",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A05",
+    "nome": "Tossati Comércio de Areia",
+    "material": "cascalho",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A06",
+    "nome": "Pedrinco / Empresa de Mineração Jequitibá – Bom Jardim",
+    "material": "brita",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A07",
+    "nome": "J. P. Conquista Mineradora Ltda",
+    "material": "areia",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-A08",
+    "nome": "Global Indústria e Comércio de Resíduos Ltda",
+    "material": "agregado_reciclado",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-X01",
+    "nome": "Pedrinco – antiga pedreira Nova Friburgo",
+    "material": "brita",
+    "status_original": "inadequado",
+    "cenario_referencia": "nao",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-E01",
+    "nome": "Crosslam – fábrica Suzano",
+    "material": "mlc",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D55-E01",
+    "nome": "Crosslam – fábrica Suzano",
+    "material": "clt",
+    "status_original": "pendente",
+    "cenario_referencia": "pendente",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D56-G01",
+    "nome": "Rezende Construção — Centro",
+    "material": "material_geral",
+    "status_original": "pendente",
+    "cenario_referencia": "nao",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D56-G02",
+    "nome": "Rezende Construção — Leblon",
+    "material": "material_geral",
+    "status_original": "pendente",
+    "cenario_referencia": "nao",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D56-G03",
+    "nome": "Materiais de Construção São Clemente Ltda",
+    "material": "material_geral",
+    "status_original": "pendente",
+    "cenario_referencia": "nao",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  },
+  {
+    "unidade_id": "D56-G04",
+    "nome": "Nova Friburgo Materiais de Construção — Leblon",
+    "material": "material_geral",
+    "status_original": "pendente",
+    "cenario_referencia": "nao",
+    "selecao_automatica": "nao",
+    "revisao_humana": "pendente"
+  }
+]

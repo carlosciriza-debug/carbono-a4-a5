@@ -13,7 +13,7 @@ export type BaseFornecedores = {
   fonte: string
   licenca: string
   extraidoEm: string
-  pontos: { id: string; nome: string | null; categoria: IdCategoria; lon: number; lat: number }[]
+  pontos: { id: string; nome: string | null; categoria: IdCategoria; lon: number; lat: number; tipo?: Ponto['tipo'] }[]
 }
 
 export class ErroBase extends Error {}
@@ -55,6 +55,7 @@ export function pontosNoRaio(base: BaseFornecedores, centro: Position, raioKm: n
         nome: p.nome,
         categoria: p.categoria,
         coordenadas,
+        tipo:p.tipo??'nao_classificado', situacao:'mapeado',
         origem: 'osm',
         ativo: true,
         distanciaRetaKm: d,

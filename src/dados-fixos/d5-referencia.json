@@ -1,0 +1,67 @@
+[
+  {
+    "id": "D54-C08",
+    "nome": "Pedrinco — Nova Friburgo",
+    "produto": "concreto_usinado",
+    "tipo": "fabrica",
+    "coords": [
+      -42.55202778,
+      -22.30005556
+    ],
+    "localNF": true,
+    "fonte": "https://www.pedrinco.com.br/contato ; https://cbhriodoisrios.org.br/cadastro-usuarios/2017/usuarios-cadastrados-captacoes.pdf",
+    "limite": "Captação histórica, não portão; expedição, licença e tempo de entrega não confirmados; somente NF local."
+  },
+  {
+    "id": "D54-S01",
+    "nome": "Gerdau — Usina Cosigua",
+    "produto": "aco_armadura",
+    "tipo": "fabrica",
+    "coords": [
+      -43.74755,
+      -22.90139
+    ],
+    "localNF": false,
+    "fonte": "https://www2.gerdau.com.br/wp-content/uploads/2025/12/epd_sp07786_gerdau-csg-ca50.pdf",
+    "limite": "Localidade aproximada; licença e expedição direta desconhecidas."
+  },
+  {
+    "id": "D54-S06",
+    "nome": "Grupo Ferraço — Friburgo",
+    "produto": "aco_armadura",
+    "tipo": "revenda",
+    "coords": [
+      -42.5337,
+      -22.2871
+    ],
+    "localNF": false,
+    "fonte": "https://www.grupoferraco.com/contato/nossas-unidades/",
+    "limite": "Hipótese de expedição pela filial; estoque/classe/licença não comprovados."
+  },
+  {
+    "id": "D54-S06",
+    "nome": "Grupo Ferraço — Friburgo",
+    "produto": "aco_estrutural",
+    "tipo": "revenda",
+    "coords": [
+      -42.5337,
+      -22.2871
+    ],
+    "localNF": false,
+    "fonte": "https://www.grupoferraco.com/",
+    "limite": "Perfil/classe/estoque/licença não confirmados."
+  },
+  {
+    "id": "D55-A01",
+    "nome": "Pedracom Pedreiras Ltda ME",
+    "produto": "brita",
+    "tipo": "fabrica",
+    "coords": [
+      -42.46458333,
+      -22.18136111
+    ],
+    "localNF": false,
+    "fonte": "https://pedracom.com.br/ ; https://www.novafriburgo.rj.leg.br/transparencia/diario-oficial/2022/28-04-2022-edicao-10540",
+    "limite": "Captação histórica, não portão; vigência, expedição e volume pendentes."
+  }
+]

@@ -1,4 +1,5 @@
 import type { Feature, LineString, Position } from 'geojson'
+import {cadastrado} from './elegibilidade'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FATORES } from '../compartilhado/fatores'
 import type { IdCategoria, Rota } from '../compartilhado/terreno'
@@ -34,7 +35,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
   const [falhou, setFalhou] = useState<Set<string>>(new Set()) // centros em que o serviço falhou
 
   const chave = centro ? chaveCentro(centro) : null
-  const candidatos = useMemo(() => escolherCandidatos(pontos), [pontos])
+  const candidatos = useMemo(() => escolherCandidatos(pontos.filter(cadastrado)), [pontos])
 
   // 1. Distâncias por estrada que ainda faltam para este lote.
   useEffect(() => {
@@ -50,7 +51,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
       for (const k of chaves) emConsulta.current.add(k)
       setEstado({ calculando: true, erro: null })
       try {
-        const r = await buscarDistancias(centro, faltando)
+        const a4=faltando.filter(p=>p.categoria!=='residuos'),a5=faltando.filter(p=>p.categoria==='residuos');const r=new Map([...await buscarDistancias(centro,a4,fetch,true),...await buscarDistancias(centro,a5)])
         setDistancias((atual) => {
           const novo = new Map(atual)
           for (const [id, d] of r) novo.set(`${chave}|${id}`, d)
@@ -95,7 +96,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
       const k = `${chave}|${r.pontoId}`
       geometriaEmConsulta.current.add(k)
       // As consultas entram na fila de 1 por segundo do módulo de rotas.
-      buscarGeometria(centro, ponto.coordenadas)
+      ;(ponto.categoria==='residuos'?buscarGeometria(ponto.coordenadas,centro):buscarGeometria(centro,ponto.coordenadas))
         .then(({ geometria }) => setGeometrias((atual) => new Map(atual).set(k, geometria)))
         .catch(() => {
           // Sem geometria, a rota aparece como linha reta, mas a distância continua a do OSRM.
