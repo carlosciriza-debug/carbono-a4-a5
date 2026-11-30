@@ -563,25 +563,5 @@ input.numero {
   color: #8a5a00;
 }
 
-/* F7: controle compacto, sem alterar o painel das etapas anteriores. */
-.contexto3d {
-  max-width: 230px;
-}
-.contexto3d button {
-  min-height: 36px;
-  background: #f3f3f3;
-  border: 1px solid #696969;
-  border-radius: 2px;
-}
-.contexto3d button[aria-pressed='true'] {
-  background: #242424;
-  color: #fff;
-}
-.contexto3d-legenda {
-  margin-top: 4px;
-  padding: 8px;
-  background: #fff;
-  border: 1px solid #696969;
-  font: 11px/1.4 system-ui, sans-serif;
-  color: #242424;
-}
+/* F17: controles consistentes e mapa com altura explícita. */
+:root{font-family:Inter,Arial,sans-serif;--texto:#242424;--texto-secundario:#696969} .mapa{width:100%;height:100%;min-height:300px} select{min-height:36px;background:#f3f3f3;border:1px solid #696969;border-radius:2px;max-width:100%} .painel select{width:100%} .contexto3d{max-width:230px}.contexto3d button{min-height:36px;background:#f3f3f3;border:1px solid #696969;border-radius:2px}.contexto3d button[aria-pressed=true]{background:#242424;color:white}.contexto3d-legenda{padding:8px;background:#fff;border:1px solid #696969;font:11px/1.4 Arial,sans-serif;color:#242424}.f17-icone{width:34px;height:34px;flex:none}.f17-legenda .f17-grupo button[aria-pressed=false]{opacity:.22}.f17-legenda .f17-grupo button:hover{background:#f3f3f3;color:#242424}@media(max-width:700px){.aplicacao{flex-direction:column;height:auto;min-height:100vh}.aplicacao>div:first-child{height:65vh;min-height:350px;flex:none!important}.painel{width:100%;overflow:visible;border-left:0;padding:12px}}
