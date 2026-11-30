@@ -6,6 +6,7 @@ import type { Sistema } from './calculo'
 export type Unidade = 'total' | 'porM2'
 
 export function totalA4A5(r: ResultadoSistema): number | null {
+  if (r.subtotais) return null // inventários parciais; sem total comparável
   if (r.a4KgCO2e === null && r.a5KgCO2e === null) return null
   return (r.a4KgCO2e ?? 0) + (r.a5KgCO2e ?? 0)
 }
@@ -13,6 +14,7 @@ export function totalA4A5(r: ResultadoSistema): number | null {
 /** Quanto cada ponto (rota) pesa no total A4 + A5 do sistema, em kgCO2e. */
 export function pesoPorPonto(r: ResultadoSistema): Map<string, number> {
   const pesos = new Map<string, number>()
+  if(r.subtotais) return pesos // não agregar rotas de unidades distintas
   for (const d of r.detalhamento) {
     if (d.pontoId && d.kgCO2e !== null) pesos.set(d.pontoId, (pesos.get(d.pontoId) ?? 0) + d.kgCO2e)
   }
@@ -78,7 +80,7 @@ export function montarPremissas(
       })
     }
   }
-  const avisos = new Set(resultados.flatMap((r) => r.avisos.filter((a) => a.includes('fornecedor geral'))))
+  const avisos = new Set(resultados.flatMap((r) => r.avisos))
   for (const a of avisos) lista.push({ tipo: 'estimado', texto: a })
 
   resultados.forEach((r, i) => {
@@ -88,10 +90,10 @@ export function montarPremissas(
     }
   })
 
-  lista.push({ tipo: 'escopo', texto: 'Consumo de energia do canteiro não entra nesta versão do A5.' })
+  lista.push({ tipo: 'escopo', texto: 'A5 parcial: transporte de resíduos e terra e operação de escavadeira; produção das perdas, tratamento e demais energia do canteiro não calculados. A4 inclui a massa entregue; não repetir entrega de excedentes em A5. Excedente tratado como resíduo apenas no cenário declarado.' })
   lista.push({
     tipo: 'escopo',
-    texto: 'O fator do caminhão e a referência de A1–A3 do concreto contam só CO₂ (sem CH₄ e N₂O); os resultados são mostrados em kgCO₂e.',
+    texto: 'O fator legado do caminhão e a referência A1–A3 do concreto contam só CO₂; os cenários F10 usam WTW/Well-to-Wake. Resultados com fronteiras mistas não são diretamente comparáveis.',
   })
   lista.push({
     tipo: 'escopo',

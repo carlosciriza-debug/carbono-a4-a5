@@ -25,7 +25,14 @@ function conferir(nome: string, f: Fator) {
 }
 
 describe('fatores.json', () => {
-  for (const [nome, f] of Object.entries(fatores).filter(([k]) => !k.startsWith('_'))) conferir(nome, f as Fator)
+  for (const [nome, f] of Object.entries(fatores).filter(([k]) => !k.startsWith('_') && k !== 'veiculos')) conferir(nome, f as Fator)
+  for (const [nome, f] of Object.entries(fatores.veiculos)) {
+    conferir('veiculos / ' + nome, f as Fator)
+    it(nome + ' preserva anos e URLs das fontes', () => {
+      expect(f.anosFonte).toContain(String(f.ano))
+      expect(f.url.split(' | ').every(u => u.startsWith('https://'))).toBe(true)
+    })
+  }
 })
 
 describe('sistemas.json', () => {

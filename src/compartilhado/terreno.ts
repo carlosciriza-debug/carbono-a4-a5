@@ -12,9 +12,27 @@ export type Lote = {
   centro: Position // [longitude, latitude]
 }
 
+export type ModoTransporte = 'legado' | 'rodoviario' | 'ferroviario' | 'hidroviario' | 'cabotagem'
+export type ConfigTransporte = {
+  modo: ModoTransporte
+  veiculo: string
+  energia: 'diesel' | 'eletrico' | 'gnv' | 'biometano'
+  cargaT: number | null
+  volumeUtilM3?: number | null
+  densidadeCargaTM3?: number | null
+  distanciaKm: number | null
+  grupo: 'cg' | 'gsna' | 'gsa' | 'gl'
+  restricao: 'baixa' | 'media' | 'alta'
+  retorno: 'agregado' | '0' | '33' | '100'
+  aceitarCenario: boolean
+}
+export type Transportes = Record<string, ConfigTransporte>
+
 export type Edificio = {
   areaConstruidaM2: number
   volumeTerraM3: number
+  tipologia?: 'casa_terrea' | 'sobrado' | 'multifamiliar'
+  quantitativos?: Record<string, number>
 }
 
 export type Ponto = {
@@ -22,6 +40,8 @@ export type Ponto = {
   nome: string | null
   categoria: IdCategoria
   coordenadas: Position // [longitude, latitude]
+  tipo?: 'fabrica' | 'distribuidor' | 'revenda' | 'nao_classificado'
+  situacao?: 'mapeado' | 'cadastrado'
   origem: 'osm' | 'usuario'
   ativo: boolean
 }
@@ -34,18 +54,27 @@ export type Rota = {
 }
 
 export type DetalheMaterial = {
-  modulo: 'A4' | 'A5 resíduos' | 'A5 terra'
+  modulo: 'A4' | 'A5 resíduos' | 'A5 terra' | 'A5 escavação'
   material: string
   categoria: IdCategoria // cor da barra: categoria do material (A4) ou destino de resíduos (A5)
   massaT: number | null
+  massaLiquidaT?: number | null
+  massaEntregueT?: number | null
+  massaResiduoT?: number | null
   pontoId: string | null
   distanciaKm: number | null
   estimada: boolean
   substituicao: boolean // usou a categoria geral no lugar da específica
+  transporte?: string
+  viagens?: number | null
+  unidadeEmissao?: 'kgCO2' | 'kgCO2e' | 'mista'
+  distanciaInformada?: boolean
   kgCO2e: number | null // null: pendente
 }
 
 export type ResultadoSistema = {
+  subtotais?: { modulo: 'A4' | 'A5'; unidade: 'kgCO2' | 'kgCO2e'; valor: number | null }[]
+  referenciaA1A3KgCO2?: number | null
   a4KgCO2e: number | null // soma das parcelas calculadas; null se nenhuma pôde ser calculada
   a5KgCO2e: number | null
   a5ResiduosKgCO2e: number | null
@@ -61,5 +90,7 @@ export type Terreno = {
   edificio: Edificio
   pontos: Ponto[]
   rotas: Partial<Record<IdCategoria, Rota>>
+  transporte?: Transportes
+  cenarios?: Record<string, Transportes>
   resultados: Partial<Record<IdSistema, ResultadoSistema>>
 }
