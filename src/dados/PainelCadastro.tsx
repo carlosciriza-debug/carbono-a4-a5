@@ -1,0 +1,9 @@
+import {useState} from 'react'
+import type {Ponto} from '../compartilhado/terreno'
+import {TIPOS,PRODUTOS,registroValido,type Conferencia} from './elegibilidade'
+export function PainelCadastro({p,salvar}:{p:Ponto;salvar:(tipo:NonNullable<Ponto['tipo']>,c:Conferencia|undefined)=>void}){
+ const [tipo,setTipo]=useState(p.tipo??'nao_classificado')
+ const [c,setC]=useState<Conferencia>(p.conferencia??{por:'',data:'',produto:'',fonte1:'',fonte2:'',licenca:'',revisao:false})
+ const mudar=(k:keyof Conferencia,v:string|boolean)=>setC(a=>({...a,[k]:v}))
+ return <details><summary>Tipo / conferência</summary><label>Tipo <select value={tipo} onChange={e=>setTipo(e.target.value as typeof tipo)}>{TIPOS.map(t=><option key={t}>{t}</option>)}</select></label><button type="button" onClick={()=>salvar(tipo,undefined)}>Salvar tipo sem conferência</button><label>Produto específico <select value={c.produto} onChange={e=>mudar('produto',e.target.value)}><option value="">Selecione</option>{PRODUTOS.map(t=><option key={t}>{t}</option>)}</select></label>{(['por','data','fonte1','fonte2','licenca'] as const).map(k=><label key={k}>{({por:'Conferido por',data:'Data',fonte1:'Fonte 1 independente',fonte2:'Fonte 2 independente',licenca:'Licença/dispensa aplicável e restrições'})[k]} <input type={k==='data'?'date':'text'} value={c[k]??''} onChange={e=>mudar(k,e.target.value)}/></label>)}<label><input type="checkbox" checked={c.revisao} onChange={e=>mudar('revisao',e.target.checked)}/> Confirmo revisão humana de identidade, localização, produto, autorização aplicável e ausência de restrição impeditiva. Capacidade não presumida.</label><button type="button" disabled={!registroValido(c)||(c.produto.startsWith('rcc_')&&!c.licenca?.trim())} onClick={()=>salvar(tipo,c)}>Registrar conferência</button></details>
+}

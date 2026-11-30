@@ -49,6 +49,7 @@ export type Ponto = {
   coordenadas: Position // [longitude, latitude]
   tipo?: 'fabrica' | 'distribuidor' | 'revenda' | 'nao_classificado'
   situacao?: 'mapeado' | 'cadastrado'
+  conferencia?: { por:string; data:string; produto:string; fonte1:string; fonte2:string; licenca?:string; revisao:boolean }
   origem: 'osm' | 'usuario'
   ativo: boolean
 }

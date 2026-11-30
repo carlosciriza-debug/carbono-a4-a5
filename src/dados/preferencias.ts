@@ -1,3 +1,4 @@
+import {TIPOS,registroValido} from './elegibilidade'
 import type { Position } from 'geojson'
 import { CATEGORIAS } from '../compartilhado/categorias'
 import type { IdCategoria, Ponto } from '../compartilhado/terreno'
@@ -8,6 +9,7 @@ import type { IdCategoria, Ponto } from '../compartilhado/terreno'
 export type Preferencias = {
   desligados: string[]
   proprios: Ponto[]
+  classificacoes?: Record<string,Pick<Ponto,'tipo'|'situacao'|'conferencia'>>
 }
 
 export const PREFERENCIAS_VAZIAS: Preferencias = { desligados: [], proprios: [] }
@@ -45,14 +47,16 @@ export function validarPreferencias(dados: unknown): Preferencias {
   if (typeof dados !== 'object' || dados === null) {
     throw new ErroArquivo('O arquivo não está no formato esperado.')
   }
-  const { desligados, proprios } = dados as Record<string, unknown>
+  const { desligados, proprios, classificacoes } = dados as Record<string, unknown>
   if (!Array.isArray(desligados) || !desligados.every((d) => typeof d === 'string')) {
     throw new ErroArquivo('O arquivo não tem uma lista válida de pontos desligados.')
   }
   if (!Array.isArray(proprios) || !proprios.every(pontoProprioValido)) {
     throw new ErroArquivo('O arquivo tem fornecedores próprios incompletos ou inválidos.')
   }
+  if(classificacoes!==undefined){if(!classificacoes||typeof classificacoes!=='object'||Array.isArray(classificacoes))throw new ErroArquivo('Classificações inválidas.');for(const v of Object.values(classificacoes)){if(!v||typeof v!=='object'||!TIPOS.includes(v.tipo)||!['mapeado','cadastrado'].includes(v.situacao)||(v.situacao==='cadastrado'&&!registroValido(v.conferencia)))throw new ErroArquivo('Conferência inválida.')}}
   return {
+    ...(classificacoes&&typeof classificacoes==='object'&&!Array.isArray(classificacoes)?{classificacoes:classificacoes as Preferencias['classificacoes']}:{}),
     desligados: [...new Set(desligados)],
     proprios: proprios.map((p) => ({ ...p, nome: p.nome!.trim(), origem: 'usuario', ativo: true })),
   }
@@ -98,6 +102,7 @@ export function importarPreferencias(texto: string, atuais: Preferencias): Prefe
   // Junta com o que já existe; um fornecedor com o mesmo id é substituído pelo do arquivo.
   const idsNovos = new Set(novas.proprios.map((p) => p.id))
   return {
+    ...(atuais.classificacoes||novas.classificacoes?{classificacoes:{...atuais.classificacoes,...novas.classificacoes}}:{}),
     desligados: [...new Set([...atuais.desligados, ...novas.desligados])],
     proprios: [...atuais.proprios.filter((p) => !idsNovos.has(p.id)), ...novas.proprios],
   }

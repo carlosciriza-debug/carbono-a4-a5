@@ -1,0 +1,4 @@
+import {describe,it,expect} from 'vitest'
+import dados from '../dados-fixos/d5-registro.json'
+import {REFERENCIAS,chaveReferencia} from './referenciaD5'
+describe('D5.7 índice',()=>{it('preserva 68 pares únicos e estados originais',()=>{expect(dados).toHaveLength(68);expect(new Set(dados.map(r=>r.unidade_id+':'+r.material)).size).toBe(68);expect(dados.filter(r=>r.status_original==='pendente')).toHaveLength(67);expect(dados.filter(r=>r.status_original==='inadequado')).toHaveLength(1);expect(dados.every(r=>r.selecao_automatica==='nao'&&r.revisao_humana==='pendente')).toBe(true)});it('somente cinco referências elegíveis',()=>{expect(dados.filter(r=>r.cenario_referencia==='sim').map(r=>r.unidade_id+':'+r.material).sort()).toEqual(REFERENCIAS.map(chaveReferencia).sort());expect(dados.filter(r=>r.cenario_referencia==='nao')).toHaveLength(6)})})
