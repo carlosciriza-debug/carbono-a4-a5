@@ -3,6 +3,8 @@
 import type { Fator } from '../compartilhado/fatores'
 import type { DetalheMaterial, Edificio, IdCategoria, IdSistema, ResultadoSistema, Rota } from '../compartilhado/terreno'
 
+import { avisoOrigem,produtoMaterial,produtoResiduo } from '../dados/elegibilidade'
+import type { Ponto } from '../compartilhado/terreno'
 import { calcularTransporte } from './transporte'
 import type { Transportes } from '../compartilhado/terreno'
 
@@ -77,6 +79,7 @@ export function calcularSistema(
   rotas: Rotas,
   fatores: FatoresCalculo,
   transportes: Transportes = {},
+  selecao?: {rota:(produto:string|null)=>Rota|null; pontos:Ponto[]},
 ): ResultadoSistema {
   const detalhamento: DetalheMaterial[] = []
   const pendencias: string[] = []
@@ -91,7 +94,7 @@ export function calcularSistema(
     pendencias.push('Fator do caminhão ou de retorno vazio sem fonte: A4 e o transporte do A5 ficam pendentes.')
   }
 
-  const destino = rotas.residuos ?? null
+  const destino = selecao ? selecao.rota('rcc_solo_limpo') : rotas.residuos ?? null
   if (!destino) pendencias.push('Nenhum destino de resíduos ativo: o transporte do A5 fica pendente.')
   else if (destino.estimada) avisos.push('Distância até o destino de resíduos estimada (linha reta × tortuosidade).')
 
@@ -105,8 +108,12 @@ export function calcularSistema(
     const balanco=balancoMassas(massa,m.perda.valor,m.basePerda,m.excedenteResiduo??true)
     if(balanco.entregue===null&&massa!==null)pendencias.push(m.nome+': massa entregue pendente; base de perda desconhecida.')
     // A4 inclui toda a entrega; A5 só transporte do resíduo ao destino.
-    const origem = rotaDoMaterial(m.categoria, rotas)
+    const selecionada=selecao?.rota(produtoMaterial(m.id))
+    const origem = selecao ? (selecionada?{rota:selecionada,substituicao:false}:null) : rotaDoMaterial(m.categoria, rotas)
+    const aviso=selecao&&origem?avisoOrigem(selecao.pontos.find(p=>p.id===origem.rota.pontoId)):null
+    if(aviso)avisos.push(m.nome+': '+aviso)
     const a4t = calcularTransporte(transportes[m.id], balanco.entregue, origem?.rota ?? null, caminhao, retorno)
+    if(selecao&&!origem&&balanco.entregue!==0)a4t.kg=null
     if (a4t.kg === null && massa !== null) pendencias.push(m.nome + ': transporte A4 pendente — ' + a4t.info.motivo)
     if (a4t.modo !== 'legado') avisos.push(m.nome + ': ' + a4t.info.motivo)
     if (!origem && !a4t.manual) pendencias.push(`${m.nome}: nenhum fornecedor ativo no raio.`)
@@ -133,7 +140,9 @@ export function calcularSistema(
     if (perda === null) pendencias.push(`${m.nome}: percentual de perda sem fonte.`)
     const massaResiduo = balanco.residuo
     if(massa!==null&&massaResiduo===null)pendencias.push(m.nome+': resíduo efetivo pendente.')
-    const a5t = calcularTransporte(transportes['residuo:'+m.id], massaResiduo, destino, caminhao, retorno)
+    const destinoMaterial=selecao?selecao.rota(produtoResiduo(m.id)):destino
+    const a5t = calcularTransporte(transportes['residuo:'+m.id], massaResiduo, destinoMaterial, caminhao, retorno)
+    if(selecao&&!destinoMaterial&&massaResiduo!==0)a5t.kg=null
     if(a5t.kg===null && massaResiduo!==null) pendencias.push(m.nome + ': transporte A5 pendente — ' + a5t.info.motivo)
     if(a5t.modo!=='legado') avisos.push('Resíduo '+m.nome+': '+a5t.info.motivo)
     detalhamento.push({
@@ -141,9 +150,9 @@ export function calcularSistema(
       material: m.nome,
       categoria: 'residuos',
       massaT: massaResiduo,
-      pontoId: a5t.manual ? null : destino?.pontoId ?? null,
+      pontoId: a5t.manual ? null : destinoMaterial?.pontoId ?? null,
       distanciaKm: a5t.distancia,
-      estimada: !a5t.manual && (destino?.estimada ?? false),
+      estimada: !a5t.manual && (destinoMaterial?.estimada ?? false),
       substituicao: false, distanciaInformada: a5t.manual, transporte: a5t.modo,
       kgCO2e: a5t.kg, unidadeEmissao:a5t.unidade, viagens:a5t.viagens,
     })
@@ -160,6 +169,7 @@ export function calcularSistema(
     const parcelaEscavacao = escavacao === null ? null : volume * escavacao
     const massaSolo = densidade === null ? null : volume * densidade
     const terraT = calcularTransporte(transportes.solo, massaSolo, destino, caminhao, retorno)
+    if(selecao&&!destino&&massaSolo!==0)terraT.kg=null
     const parcelaTransporte = terraT.kg
     if(terraT.modo!=='legado') avisos.push('Solo: '+terraT.info.motivo)
     a5Terra = parcelaEscavacao !== null && parcelaTransporte !== null && terraT.unidade==='kgCO2e' ? parcelaEscavacao + parcelaTransporte : null
