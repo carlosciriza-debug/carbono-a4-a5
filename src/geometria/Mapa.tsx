@@ -109,9 +109,9 @@ function colecaoDeRotas(rotas: RotaNoMapa[]): FeatureCollection<LineString> {
   }
 }
 
-function atualizarExtensoes(m:MapaMapLibre|null,modo:'2d'|'contexto'|'rotas'|'carbono',rotas:RotaNoMapa[],pontos:Ponto[]){
+function atualizarExtensoes(m:MapaMapLibre|null,modo:'2d'|'contexto'|'rotas'|'rotas-carbono'|'carbono',rotas:RotaNoMapa[],pontos:Ponto[]){
  if(!m?.getLayer('rotas-estrada')||!m.getLayer('carbono3d-volumes'))return
- const max=Math.max(0,...rotas.map(r=>r.massaT??0));for(const [id,w] of [['rotas-estrada',2.5],['rotas-estimadas',1.25]] as const){m.setPaintProperty(id,'line-width',modo==='rotas'&&max>0?['max',1,['*',12/max,['to-number',['get','massa'],0]]]:w);m.setPaintProperty(id,'line-color',['get',modo==='rotas'?'corMaterial':'cor'])}
+ const carbono=modo==='rotas-carbono'&&!!unidadeRotas(rotas);const proporcional=modo==='rotas'||carbono;const campo=carbono?'carbono':'massa';const max=Math.max(0,...rotas.map(r=>(carbono?r.carbono:r.massaT)??0));for(const [id,w] of [['rotas-estrada',2.5],['rotas-estimadas',1.25]] as const){m.setPaintProperty(id,'line-width',proporcional&&max>0?['max',1,['*',12/max,['to-number',['get',campo],0]]]:w);m.setPaintProperty(id,'line-color',['get',proporcional?'corMaterial':'cor'])}
  const fonte=m.getSource('carbono3d') as GeoJSONSource;fonte.setData(modo==='carbono'&&unidadeRotas(rotas)?colunas(rotas,pontos,40075016.686*Math.cos(m.getCenter().lat*Math.PI/180)/(512*2**m.getZoom())):{type:'FeatureCollection',features:[]});for(const id of ['carbono3d-volumes','carbono3d-rotulos'])m.setLayoutProperty(id,'visibility',modo==='carbono'?'visible':'none')
 }
 function textoRota(p: Record<string, unknown>): HTMLElement {
@@ -169,7 +169,7 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
     if (tela) tela.style.cursor = escolhendoLocal ? 'crosshair' : ''
   }, [escolhendoLocal])
 
-  const modo3d=useRef<'2d'|'contexto'|'rotas'|'carbono'>('2d')
+  const modo3d=useRef<'2d'|'contexto'|'rotas'|'rotas-carbono'|'carbono'>('2d')
   const rotasAtuais = useRef(rotas)
   useEffect(() => {
     rotasAtuais.current = rotas
