@@ -81,6 +81,7 @@ export type DetalheMaterial = {
 }
 
 export type ResultadoSistema = {
+  indicadores?: ReturnType<typeof import('../carbono/indicadores').indicadoresSistema>
   subtotais?: { modulo: 'A4' | 'A5'; unidade: 'kgCO2' | 'kgCO2e'; valor: number | null }[]
   referenciaA1A3KgCO2?: number | null
   a4KgCO2e: number | null // soma das parcelas calculadas; null se nenhuma pôde ser calculada
