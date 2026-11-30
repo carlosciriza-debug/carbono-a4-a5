@@ -6,6 +6,7 @@ import { PainelResultado } from './carbono/PainelResultado'
 import { montarPremissas, pesoPorPonto, totalA4A5 } from './carbono/resultado'
 import { sistemasTipologia } from './carbono/tipologias'
 import { PainelTipologias } from './carbono/PainelTipologias'
+import { PainelCenarios } from './carbono/PainelCenarios'
 import { INSTRUCAO_INICIAL, NOME_APP } from './compartilhado/app'
 import { CATEGORIA_POR_ID } from './compartilhado/categorias'
 import { type Fator, FATORES } from './compartilhado/fatores'
@@ -95,7 +96,7 @@ function App() {
     [base, lote, raioKm, preferencias],
   )
 
-  const { rotas, estado: estadoRotas, tentarDeNovo: tentarRotasDeNovo } = useRotas(lote?.centro ?? null, pontos)
+  const { rotas, estado: estadoRotas, tentarDeNovo: tentarRotasDeNovo,distanciasCenario } = useRotas(lote?.centro ?? null, pontos)
 
   // F5: recalcula quando mudam lote, área, volume de terra, raio, pontos ativos ou fornecedores próprios
   // (tudo isso chega aqui pelas rotas e pelo edifício).
@@ -242,6 +243,7 @@ function App() {
         />
 
         <PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
+        <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
         <PainelResultado
           temLote={lote !== null}
           sistemas={sistemas}
