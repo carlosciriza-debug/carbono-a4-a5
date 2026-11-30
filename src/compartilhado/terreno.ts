@@ -33,6 +33,13 @@ export type Edificio = {
   volumeTerraM3: number
   tipologia?: 'casa_terrea' | 'sobrado' | 'multifamiliar'
   quantitativos?: Record<string, number>
+  pavimentosTotais?: number | null
+  areaPavimentosTipoM2?: number | null
+  casosTipologia?: Partial<Record<IdSistema,string>>
+  aceitarQuantitativos?: boolean
+  escopoTipologia?: 'S1' | 'S2' | 'S3'
+  aceitarRadier?: boolean
+  quantidadesProprias?: Record<string,{kg:number;fonte:string;escopo:string;base:'liquida'|'entregue';perda:number|null;residuoConfirmado:boolean}>
 }
 
 export type Ponto = {

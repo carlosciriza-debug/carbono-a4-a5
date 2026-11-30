@@ -4,7 +4,8 @@ import { calcularSistema, fatoresNaoVerificados } from './carbono/calculo'
 import { PainelEdificio } from './carbono/PainelEdificio'
 import { PainelResultado } from './carbono/PainelResultado'
 import { montarPremissas, pesoPorPonto, totalA4A5 } from './carbono/resultado'
-import { SISTEMAS } from './carbono/sistemas'
+import { sistemasTipologia } from './carbono/tipologias'
+import { PainelTipologias } from './carbono/PainelTipologias'
 import { INSTRUCAO_INICIAL, NOME_APP } from './compartilhado/app'
 import { CATEGORIA_POR_ID } from './compartilhado/categorias'
 import { type Fator, FATORES } from './compartilhado/fatores'
@@ -44,8 +45,6 @@ function baixarArquivo(nome: string, conteudo: string) {
 }
 
 import { PainelTransporte } from './carbono/PainelTransporte'
-const MATERIAIS_TRANSPORTE = [...new Map(SISTEMAS.flatMap(s=>s.materiais).map(m=>[m.id,{id:m.id,nome:m.nome}])).values()]
-const CONFIGURACOES_TRANSPORTE = [...MATERIAIS_TRANSPORTE,...MATERIAIS_TRANSPORTE.map(m=>({id:'residuo:'+m.id,nome:'Resíduo — '+m.nome})),{id:'solo',nome:'Solo escavado'}]
 function App() {
   const [transportes,setTransportes]=useState<Transportes>({})
   const mapa = useRef<ControleMapa>(null)
@@ -100,23 +99,26 @@ function App() {
 
   // F5: recalcula quando mudam lote, área, volume de terra, raio, pontos ativos ou fornecedores próprios
   // (tudo isso chega aqui pelas rotas e pelo edifício).
+  const sistemas=useMemo(()=>sistemasTipologia(edificio),[edificio])
+  const materiaisTransporte=[...new Map(sistemas.flatMap(s=>s.materiais).map(m=>[m.id,{id:m.id,nome:m.nome}])).values()]
+  const configuracoesTransporte=[...materiaisTransporte,...materiaisTransporte.map(m=>({id:'residuo:'+m.id,nome:'Resíduo — '+m.nome})),{id:'solo',nome:'Solo escavado'}]
   const resultados = useMemo(
-    () => (lote ? SISTEMAS.map((s) => calcularSistema(s, edificio, rotas, FATORES, transportes)) : []),
-    [lote, edificio, rotas, transportes],
+    () => (lote ? sistemas.map((s) => calcularSistema(s, edificio, rotas, FATORES, transportes)) : []),
+    [lote, edificio, rotas, transportes,sistemas],
   )
   const premissas = useMemo(
-    () => (lote ? montarPremissas(SISTEMAS, resultados, FATORES, rotas, edificio.volumeTerraM3) : []),
-    [lote, resultados, rotas, edificio.volumeTerraM3],
+    () => (lote ? montarPremissas(sistemas, resultados, FATORES, rotas, edificio.volumeTerraM3) : []),
+    [lote, resultados, rotas, edificio.volumeTerraM3,sistemas],
   )
   const haNaoVerificados =
-    fatoresNaoVerificados(Object.fromEntries(Object.entries(FATORES).filter(([k])=>k!=='veiculos')) as Record<string,Fator>, SISTEMAS).length > 0
+    fatoresNaoVerificados(Object.fromEntries(Object.entries(FATORES).filter(([k])=>k!=='veiculos')) as Record<string,Fator>, sistemas).length > 0
 
   const rotasNoMapa = useMemo(() => {
     const pesos = resultados.map((r) => ({ pesos: pesoPorPonto(r), total: totalA4A5(r) }))
     return (Object.entries(rotas) as [IdCategoria, Rota][]).flatMap(([categoria, r]) => {
       const ponto = pontos.find((p) => p.id === r.pontoId)
       if (!r.geometria || !ponto) return []
-      const peso = SISTEMAS.map((s, i) => {
+      const peso = sistemas.map((s, i) => {
         const { pesos: porPonto, total } = pesos[i] ?? { pesos: new Map<string,number>(), total: null }
         const kg = porPonto.get(r.pontoId)
         if (!kg || !total) return null
@@ -136,7 +138,7 @@ function App() {
         } satisfies RotaNoMapa,
       ]
     })
-  }, [rotas, pontos, resultados])
+  }, [rotas, pontos, resultados,sistemas])
 
   function editarProprio(id: string, nome: string, categoria: IdCategoria) {
     mudarPreferencias((p) => ({
@@ -209,6 +211,7 @@ function App() {
           <PainelEdificio edificio={edificio} aoMudar={setEdificio} destaque={destaque} aoDestacar={setDestaque} />
         </PainelTerreno>
 
+        <PainelTipologias edificio={edificio} aoMudar={setEdificio}/>
         <PainelFornecedores
           temLote={lote !== null}
           raioKm={raioKm}
@@ -238,10 +241,10 @@ function App() {
           salvouNoNavegador={salvouNoNavegador}
         />
 
-        <PainelTransporte materiais={CONFIGURACOES_TRANSPORTE} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
+        <PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
         <PainelResultado
           temLote={lote !== null}
-          sistemas={SISTEMAS}
+          sistemas={sistemas}
           resultados={resultados}
           edificio={edificio}
           destaque={destaque}
