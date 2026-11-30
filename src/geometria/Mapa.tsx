@@ -30,6 +30,7 @@ const PRETO = '#000000'
 setWorkerUrl(urlWorkerMapLibre)
 
 export type ControleMapa = {
+  capturar2D: () => Promise<import('../painel/exportacoes').CapturaMapa>
   irPara: (resultado: ResultadoBusca) => void
   desenharLote: () => void
   apagarLote: () => void
@@ -366,6 +367,11 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
   }, [])
 
   useImperativeHandle(ref, () => ({
+    async capturar2D(){
+      const m=mapa.current;if(!m||!m.isStyleLoaded())throw new Error('Mapa ainda não carregado.')
+      const anterior={pitch:m.getPitch(),bearing:m.getBearing()};const camada='contexto-edificacoes-3d';const vis=m.getLayer(camada)?m.getLayoutProperty(camada,'visibility'):null
+      try{if(m.getLayer(camada))m.setLayoutProperty(camada,'visibility','none');m.jumpTo({pitch:0,bearing:0});return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{m.off('render',render);reject(new Error('Mapa não respondeu à captura.'))},5000);function render(){clearTimeout(timer);try{const origem=m!.getCanvas(),imagem=document.createElement('canvas');imagem.width=origem.width;imagem.height=origem.height;const ctx=imagem.getContext('2d');if(!ctx)throw new Error('Canvas indisponível.');ctx.drawImage(origem,0,0);const larguraCss=origem.clientWidth;const lat=m!.getCenter().lat;const mPorPx=40075016.686*Math.cos(lat*Math.PI/180)/(512*2**m!.getZoom());resolve({imagem,mPorPx,larguraCss})}catch(e){reject(e)}}m.once('render',render);m.triggerRepaint()})}finally{if(m.getLayer(camada)&&vis)m.setLayoutProperty(camada,'visibility',vis);m.jumpTo(anterior)}
+    },
     irPara(resultado) {
       const [oeste, sul, leste, norte] = resultado.caixa
       mapa.current?.fitBounds([oeste, sul, leste, norte], { padding: 40, maxZoom: 18 })

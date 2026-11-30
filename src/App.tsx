@@ -4,6 +4,7 @@ import { calcularSistema, fatoresNaoVerificados } from './carbono/calculo'
 import { PainelEdificio } from './carbono/PainelEdificio'
 import {indicadoresSistema,SEM_ACEITE} from './carbono/indicadores'
 import {PainelIndicadores} from './carbono/PainelIndicadores'
+import {PainelExportacoes} from './painel/PainelExportacoes'
 import { PainelResultado } from './carbono/PainelResultado'
 import { montarPremissas } from './carbono/resultado'
 import { sistemasTipologia } from './carbono/tipologias'
@@ -64,6 +65,7 @@ function App() {
   const [soCadastrados,setSoCadastrados]=useState(false)
   const [transportes,setTransportes]=useState<Transportes>({})
   const mapa = useRef<ControleMapa>(null)
+  const [endereco,setEndereco]=useState('')
   const [lote, setLote] = useState<Lote | null>(null)
   const [desenhando, setDesenhando] = useState(false)
   const [raioKm, setRaioKm] = useState(RAIO_INICIAL_KM)
@@ -220,7 +222,7 @@ function App() {
         <PainelTerreno
           lote={lote}
           desenhando={desenhando}
-          aoEscolherEndereco={(r) => mapa.current?.irPara(r)}
+          aoEscolherEndereco={(r) => {setEndereco(JSON.stringify(r));mapa.current?.irPara(r)}}
           aoDesenhar={() => {
             setAdicao(null)
             mapa.current?.desenharLote()
@@ -267,6 +269,7 @@ function App() {
         <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
         <PainelIndicadores resultados={resultados} sistemas={sistemas} aceite={aceiteIndicadores} setAceite={setAceiteIndicadores}/>
         <PainelComparacao lote={lote} pontos={todosPontos} distancias={distanciasCenario} hipoteses={{edificio,transportes,aceite:aceiteIndicadores,alternativas:{},raio:raioKm}} pronto={!!lote&&estadoBase.tipo==='pronta'&&!estadoRotas.calculando} fonteBase={estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente'} ids={configuracoesTransporte.map(c=>c.id)}/>
+        <PainelExportacoes pronto={!!lote&&!desenhando&&!estadoRotas.calculando&&estadoBase.tipo==='pronta'} capturar={async()=>{if(!mapa.current)throw new Error('Mapa indisponível.');return mapa.current.capturar2D()}} dados={lote?{lote,endereco,edificio,pontos,sistemas,resultados,transportes,aceite:aceiteIndicadores,rotas:rotasVisiveis,raio:raioKm,fonteBase:estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente',premissas,sistemaMapa,modoCor,dominio,unidadeMapa,filtros:filtrosVisuais}:null}/>
         <PainelResultado
           temLote={lote !== null}
           sistemas={sistemas}
