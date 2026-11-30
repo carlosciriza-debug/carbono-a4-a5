@@ -8,6 +8,7 @@ import { PainelResultado } from './carbono/PainelResultado'
 import { montarPremissas } from './carbono/resultado'
 import { sistemasTipologia } from './carbono/tipologias'
 import { PainelTipologias } from './carbono/PainelTipologias'
+import {PainelComparacao} from './carbono/PainelComparacao'
 import { PainelCenarios } from './carbono/PainelCenarios'
 import { INSTRUCAO_INICIAL, NOME_APP } from './compartilhado/app'
 import { CATEGORIA_POR_ID } from './compartilhado/categorias'
@@ -265,6 +266,7 @@ function App() {
         <PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
         <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
         <PainelIndicadores resultados={resultados} sistemas={sistemas} aceite={aceiteIndicadores} setAceite={setAceiteIndicadores}/>
+        <PainelComparacao lote={lote} pontos={todosPontos} distancias={distanciasCenario} hipoteses={{edificio,transportes,aceite:aceiteIndicadores,alternativas:{},raio:raioKm}} pronto={!!lote&&estadoBase.tipo==='pronta'&&!estadoRotas.calculando} fonteBase={estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente'} ids={configuracoesTransporte.map(c=>c.id)}/>
         <PainelResultado
           temLote={lote !== null}
           sistemas={sistemas}
