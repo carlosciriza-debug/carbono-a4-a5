@@ -17,6 +17,7 @@ import type { Ponto } from '../compartilhado/terreno'
 import { calcularLote, type Lote } from './lote'
 import type { ResultadoBusca } from './busca'
 import { instalarContexto3D } from '../visualizacao/contexto3d'
+import {colunas,unidadeRotas} from '../visualizacao/diagramas'
 import { cadastrado } from '../dados/elegibilidade'
 
 // Mapa base aberto, sem chave. A atribuição ao OpenStreetMap é adicionada pelo MapLibre.
@@ -96,7 +97,7 @@ function colecaoDeRotas(rotas: RotaNoMapa[]): FeatureCollection<LineString> {
       ...r.geometria,
       properties: {
         categoria: r.categoria,
-        cor: r.cor,
+        cor: r.cor, corMaterial:r.categoriaId?CATEGORIA_POR_ID[r.categoriaId].cor:r.cor,
         nomePonto: r.nomePonto,
         distanciaKm: r.distanciaKm,
         estimada: r.estimada||!!r.esquematica,
@@ -108,6 +109,11 @@ function colecaoDeRotas(rotas: RotaNoMapa[]): FeatureCollection<LineString> {
   }
 }
 
+function atualizarExtensoes(m:MapaMapLibre|null,modo:'2d'|'contexto'|'rotas'|'rotas-carbono'|'carbono',rotas:RotaNoMapa[],pontos:Ponto[]){
+ if(!m?.getLayer('rotas-estrada')||!m.getLayer('carbono3d-volumes'))return
+ const carbono=modo==='rotas-carbono'&&!!unidadeRotas(rotas);const proporcional=modo==='rotas'||carbono;const campo=carbono?'carbono':'massa';const max=Math.max(0,...rotas.map(r=>(carbono?r.carbono:r.massaT)??0));for(const [id,w] of [['rotas-estrada',2.5],['rotas-estimadas',1.25]] as const){m.setPaintProperty(id,'line-width',proporcional&&max>0?['max',1,['*',12/max,['to-number',['get',campo],0]]]:w);m.setPaintProperty(id,'line-color',['get',proporcional?'corMaterial':'cor'])}
+ const fonte=m.getSource('carbono3d') as GeoJSONSource;fonte.setData(modo==='carbono'&&unidadeRotas(rotas)?colunas(rotas,pontos,40075016.686*Math.cos(m.getCenter().lat*Math.PI/180)/(512*2**m.getZoom())):{type:'FeatureCollection',features:[]});for(const id of ['carbono3d-volumes','carbono3d-rotulos'])m.setLayoutProperty(id,'visibility',modo==='carbono'?'visible':'none')
+}
 function textoRota(p: Record<string, unknown>): HTMLElement {
   const caixa = document.createElement('div')
   caixa.className = 'popup-ponto'
@@ -163,12 +169,13 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
     if (tela) tela.style.cursor = escolhendoLocal ? 'crosshair' : ''
   }, [escolhendoLocal])
 
+  const modo3d=useRef<'2d'|'contexto'|'rotas'|'rotas-carbono'|'carbono'>('2d')
   const rotasAtuais = useRef(rotas)
   useEffect(() => {
     rotasAtuais.current = rotas
     const fonte = mapa.current?.getSource('rotas') as GeoJSONSource | undefined
-    fonte?.setData(colecaoDeRotas(rotas))
-  }, [rotas])
+    fonte?.setData(colecaoDeRotas(rotas));atualizarExtensoes(mapa.current,modo3d.current,rotas,pontos)
+  }, [rotas,pontos])
 
   const pontosAtuais = useRef(pontos)
   useEffect(() => {
@@ -189,7 +196,7 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
     mapa.current = m
 
     m.on('load', () => {
-      instalarContexto3D(m)
+      instalarContexto3D(m,modo=>{modo3d.current=modo;atualizarExtensoes(m,modo,rotasAtuais.current,pontosAtuais.current)})
       // Rotas abaixo dos pontos; linha tracejada quando a distância é estimada.
       m.addSource('rotas', { type: 'geojson', data: colecaoDeRotas(rotasAtuais.current) })
       for (const [id, estimada] of [
@@ -211,6 +218,7 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
         })
       }
       m.addLayer({id:'rotas-rotulos',type:'symbol',source:'rotas',layout:{'symbol-placement':'line-center','text-field':['get','rotulo'],'text-font':['Noto Sans Bold'],'text-size':12},paint:{'text-color':'#000000','text-halo-color':'#ffffff','text-halo-width':2}})
+      m.addSource('carbono3d',{type:'geojson',data:{type:'FeatureCollection',features:[]}});m.addLayer({id:'carbono3d-volumes',type:'fill-extrusion',source:'carbono3d',layout:{visibility:'none'},paint:{'fill-extrusion-height':['get','altura'],'fill-extrusion-color':['get','cor'],'fill-extrusion-opacity':0.8}});m.addLayer({id:'carbono3d-rotulos',type:'symbol',source:'carbono3d',layout:{visibility:'none','text-field':['get','rotulo'],'text-size':12,'text-font':['Noto Sans Bold']},paint:{'text-color':'#222','text-halo-color':'#fff','text-halo-width':2}});m.on('zoomend',()=>atualizarExtensoes(m,modo3d.current,rotasAtuais.current,pontosAtuais.current));
       const dicaRota = new Popup({ closeButton: false, closeOnClick: false, offset: 8 })
       for (const camada of ['rotas-estrada', 'rotas-estimadas']) {
         m.on('mousemove', camada, (e) => {
@@ -369,8 +377,8 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
   useImperativeHandle(ref, () => ({
     async capturar2D(){
       const m=mapa.current;if(!m||!m.isStyleLoaded())throw new Error('Mapa ainda não carregado.')
-      const anterior={pitch:m.getPitch(),bearing:m.getBearing()};const camada='contexto-edificacoes-3d';const vis=m.getLayer(camada)?m.getLayoutProperty(camada,'visibility'):null
-      try{if(m.getLayer(camada))m.setLayoutProperty(camada,'visibility','none');m.jumpTo({pitch:0,bearing:0});return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{m.off('render',render);reject(new Error('Mapa não respondeu à captura.'))},5000);function render(){clearTimeout(timer);try{const origem=m!.getCanvas(),imagem=document.createElement('canvas');imagem.width=origem.width;imagem.height=origem.height;const ctx=imagem.getContext('2d');if(!ctx)throw new Error('Canvas indisponível.');ctx.drawImage(origem,0,0);const larguraCss=origem.clientWidth;const lat=m!.getCenter().lat;const mPorPx=40075016.686*Math.cos(lat*Math.PI/180)/(512*2**m!.getZoom());resolve({imagem,mPorPx,larguraCss})}catch(e){reject(e)}}m.once('render',render);m.triggerRepaint()})}finally{if(m.getLayer(camada)&&vis)m.setLayoutProperty(camada,'visibility',vis);m.jumpTo(anterior)}
+      const anterior={pitch:m.getPitch(),bearing:m.getBearing()};const camadas=['contexto-edificacoes-3d','carbono3d-volumes','carbono3d-rotulos'];const vis=camadas.filter(id=>m.getLayer(id)).map(id=>({id,valor:m.getLayoutProperty(id,'visibility')??'visible'}))
+      try{for(const {id} of vis)m.setLayoutProperty(id,'visibility','none');for(const [id,w] of [['rotas-estrada',2.5],['rotas-estimadas',1.25]] as const){if(m.getLayer(id)){m.setPaintProperty(id,'line-width',w);m.setPaintProperty(id,'line-color',['get','cor'])}}m.jumpTo({pitch:0,bearing:0});return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{m.off('render',render);reject(new Error('Mapa não respondeu à captura.'))},5000);function render(){clearTimeout(timer);try{const origem=m!.getCanvas(),imagem=document.createElement('canvas');imagem.width=origem.width;imagem.height=origem.height;const ctx=imagem.getContext('2d');if(!ctx)throw new Error('Canvas indisponível.');ctx.drawImage(origem,0,0);const larguraCss=origem.clientWidth;const lat=m!.getCenter().lat;const mPorPx=40075016.686*Math.cos(lat*Math.PI/180)/(512*2**m!.getZoom());resolve({imagem,mPorPx,larguraCss})}catch(e){reject(e)}}m.once('render',render);m.triggerRepaint()})}finally{for(const {id,valor} of vis)if(m.getLayer(id))m.setLayoutProperty(id,'visibility',valor);m.jumpTo(anterior);atualizarExtensoes(m,modo3d.current,rotasAtuais.current,pontosAtuais.current)}
     },
     irPara(resultado) {
       const [oeste, sul, leste, norte] = resultado.caixa
