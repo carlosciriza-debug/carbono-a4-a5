@@ -22,6 +22,7 @@ import {
 import { type EstadoAdicao, type EstadoBase, PainelFornecedores } from './dados/PainelFornecedores'
 import {
   alternarDesligado,
+  editarFornecedor,removerFornecedor,aplicarClassificacao,
   carregarPreferencias,
   ErroArquivo,
   exportarPreferencias,
@@ -97,7 +98,7 @@ function App() {
   const todosPontos = useMemo(
     () =>
       base && lote
-        ? combinarPontos(pontosNoRaio(base, lote.centro, raioKm), preferencias.proprios, preferencias.desligados, lote.centro).map(p=>({...p,...preferencias.classificacoes?.[p.id]}))
+        ? combinarPontos(pontosNoRaio(base, lote.centro, raioKm), preferencias.proprios, preferencias.desligados, lote.centro).map(p=>aplicarClassificacao(p,preferencias))
         : [],
     [base, lote, raioKm, preferencias],
   )
@@ -142,18 +143,9 @@ function App() {
   },[lote,rotas,pontos,resultados])
 
   function editarProprio(id: string, nome: string, categoria: IdCategoria) {
-    mudarPreferencias((p) => ({
-      ...p,
-      proprios: p.proprios.map((f) => (f.id === id ? { ...f, nome: nome.trim(), categoria } : f)),
-    }))
+    mudarPreferencias(p=>editarFornecedor(p,id,nome,categoria))
   }
-
-  function removerProprio(id: string) {
-    mudarPreferencias((p) => ({
-      desligados: p.desligados.filter((d) => d !== id),
-      proprios: p.proprios.filter((f) => f.id !== id),
-    }))
-  }
+  function removerProprio(id:string){mudarPreferencias(p=>removerFornecedor(p,id))}
 
   function salvarNovo(nome: string, categoria: IdCategoria) {
     if (!localNovo) return

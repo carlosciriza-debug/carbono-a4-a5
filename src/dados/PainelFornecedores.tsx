@@ -1,7 +1,9 @@
+import './fornecedores-review.css'
 import { type ChangeEvent, useRef, useState } from 'react'
 import { type Categoria, CATEGORIAS } from '../compartilhado/categorias'
 import type { IdCategoria, Rota } from '../compartilhado/terreno'
 import type { EstadoRotas } from './useRotas'
+import {avisoDistancia} from './auditoriaRotas'
 import {PainelCadastro} from './PainelCadastro'
 import {cadastrado,type Conferencia} from './elegibilidade'
 import type {Ponto} from '../compartilhado/terreno'
@@ -80,12 +82,12 @@ function ListaCategoria({ categoria: c, lista, rota, calculando, raioKm, aoAlter
 
       {rota && (
         <p className={rota.estimada ? 'rota estimada' : 'rota'}>
-          Rota: {lista.find((p) => p.id === rota.pontoId)?.nome ?? 'Sem nome'} ·{' '}
+          Rota exploratória: {lista.find((p) => p.id === rota.pontoId)?.nome ?? 'Sem nome'} ·{' '}
           <strong>
             {rota.estimada ? '≈ ' : ''}
             {formatarKm(rota.distanciaKm)}
           </strong>{' '}
-          {rota.estimada ? '(estimado: linha reta × tortuosidade)' : 'por estrada'}
+          {rota.estimada ? '(estimado: linha reta × tortuosidade)' : 'por estrada'}{(()=>{const p=lista.find(p=>p.id===rota.pontoId);const aviso=p?avisoDistancia(p.distanciaRetaKm,rota.distanciaKm,rota.estimada):null;return p?<span style={{display:'block'}}>Reta: {formatarKm(p.distanciaRetaKm)}{aviso&&<span className="aviso" style={{display:'block',padding:0}}>{aviso}</span>}</span>:null})()}
         </p>
       )}
       {!rota && ativos > 0 && calculando && <p className="dica rota">Calculando rota…</p>}
@@ -119,8 +121,8 @@ function ListaCategoria({ categoria: c, lista, rota, calculando, raioKm, aoAlter
                   {rota?.pontoId === p.id && <span className="selo escolhido">rota</span>}
                   {p.origem === 'usuario' && <span className="selo">próprio</span>}
                 </label>
-                <div><small>{p.tipo??'nao_classificado'} · {cadastrado(p)?'cadastrado':'mapeado / não conferido'}</small><PainelCadastro p={p} salvar={(t,c)=>aoClassificar(p.id,t,c)}/></div>
-                <span className="distancia">{formatarKm(p.distanciaRetaKm)}</span>
+                <div className="fornecedor-conferencia"><small>{p.tipo??'nao_classificado'} · {cadastrado(p)?'cadastrado':'mapeado / não conferido'}</small><PainelCadastro key={JSON.stringify([p.nome,p.categoria,p.tipo,p.conferencia])} p={p} salvar={(t,c)=>aoClassificar(p.id,t,c)}/></div>
+                <span className="distancia">Reta: {formatarKm(p.distanciaRetaKm)}</span>
                 {p.origem === 'usuario' && (
                   <span className="acoes-ponto">
                     <button type="button" className="link" onClick={() => setEditando(p.id)}>
@@ -160,7 +162,7 @@ export function PainelFornecedores(props: Props) {
 
   return (
     <section className="secao">
-      <h2>Fornecedores</h2><label><input type="checkbox" checked={props.soCadastrados} onChange={e=>props.aoFiltrar(e.target.checked)}/> Usar só cadastrados</label><p className="dica">Somente registros conferidos e compatíveis entram automaticamente no carbono. Pontos mapeados são candidatos de pesquisa.</p>
+      <h2>Fornecedores</h2><label><input type="checkbox" checked={props.soCadastrados} onChange={e=>props.aoFiltrar(e.target.checked)}/> Usar só cadastrados</label><p className="dica">Somente registros conferidos e compatíveis entram automaticamente no carbono. Pontos mapeados são candidatos de pesquisa; classificação OSM não comprova o produto. Identidades em categorias conflitantes ficam em material geral até revisão.</p>
 
       <label htmlFor="raio">Raio de busca a partir do centro do lote</label>
       <select id="raio" value={raioKm} onChange={(e) => aoMudarRaio(Number(e.target.value))}>
