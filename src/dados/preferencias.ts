@@ -1,4 +1,4 @@
-import {TIPOS,registroValido} from './elegibilidade'
+import {TIPOS,registroValido,conferenciaCompativel} from './elegibilidade'
 import type { Position } from 'geojson'
 import { CATEGORIAS } from '../compartilhado/categorias'
 import type { IdCategoria, Ponto } from '../compartilhado/terreno'
@@ -108,6 +108,21 @@ export function importarPreferencias(texto: string, atuais: Preferencias): Prefe
   }
 }
 
+export function editarFornecedor(p:Preferencias,id:string,nome:string,categoria:IdCategoria):Preferencias{
+ const antigo=p.proprios.find(f=>f.id===id);if(!antigo)return p
+ const mudou=antigo.nome!==nome.trim()||antigo.categoria!==categoria
+ if(!mudou)return p
+ const classificacoes={...p.classificacoes};delete classificacoes[id]
+ return {...p,classificacoes,proprios:p.proprios.map(f=>f.id===id?{...f,nome:nome.trim(),categoria,situacao:'mapeado',conferencia:undefined}:f)}
+}
+export function removerFornecedor(p:Preferencias,id:string):Preferencias{
+ const classificacoes={...p.classificacoes};delete classificacoes[id]
+ return {...p,classificacoes,desligados:p.desligados.filter(d=>d!==id),proprios:p.proprios.filter(f=>f.id!==id)}
+}
+export function aplicarClassificacao<T extends Ponto>(p:T,preferencias:Preferencias):T{
+ const q={...p,...preferencias.classificacoes?.[p.id]}
+ return q.situacao==='cadastrado'&&!conferenciaCompativel(q,q.conferencia)?{...q,situacao:'mapeado',conferencia:undefined}:q
+}
 export function novoFornecedor(nome: string, categoria: IdCategoria, coordenadas: Position): Ponto {
   return {
     id: `usuario/${crypto.randomUUID()}`,

@@ -44,9 +44,15 @@ export function distanciaRetaKm(a: Position, b: Position): number {
 
 export type PontoComDistancia = Ponto & { distanciaRetaKm: number }
 
+/** Uma identidade OSM ambígua permanece apenas candidata geral; nunca inventar um produto. */
+export function normalizarBase(pontos:BaseFornecedores['pontos']):BaseFornecedores['pontos']{
+ const mapa=new Map<string,BaseFornecedores['pontos'][number]>()
+ for(const p of pontos){const anterior=mapa.get(p.id);if(!anterior)mapa.set(p.id,p);else if(anterior.categoria!==p.categoria)mapa.set(p.id,{...anterior,categoria:'geral',tipo:'nao_classificado'})}
+ return [...mapa.values()]
+}
 export function pontosNoRaio(base: BaseFornecedores, centro: Position, raioKm: number): PontoComDistancia[] {
   const resultado: PontoComDistancia[] = []
-  for (const p of base.pontos) {
+  for (const p of normalizarBase(base.pontos)) {
     const coordenadas = [p.lon, p.lat]
     const d = distanciaRetaKm(centro, coordenadas)
     if (d <= raioKm) {

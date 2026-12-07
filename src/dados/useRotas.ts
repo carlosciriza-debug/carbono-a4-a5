@@ -34,7 +34,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
   const [falhou, setFalhou] = useState<Set<string>>(new Set()) // centros em que o serviço falhou
 
   const chave = centro ? chaveCentro(centro) : null
-  const candidatos = useMemo(() => [...new Map([...escolherCandidatos(pontos),...escolherCandidatos(pontos.filter(cadastrado))].map(p=>[p.id,p])).values()], [pontos])
+  const candidatos = useMemo(() => [...new Map([...escolherCandidatos(pontos),...pontos.filter(p=>p.ativo&&cadastrado(p))].map(p=>[p.id,p])).values()], [pontos])
 
   // 1. Distâncias por estrada que ainda faltam para este lote.
   useEffect(() => {
@@ -50,7 +50,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
       for (const k of chaves) emConsulta.current.add(k)
       setEstado({ calculando: true, erro: null })
       try {
-        const a4=faltando.filter(p=>p.categoria!=='residuos'),a5=faltando.filter(p=>p.categoria==='residuos');const r=new Map([...await buscarDistancias(centro,a4,fetch,true),...await buscarDistancias(centro,a5)])
+        const a4=faltando.filter(p=>p.categoria!=='residuos'),a5=faltando.filter(p=>p.categoria==='residuos');const r=new Map<string,DistanciaEstrada>();for(const [lista,chegada] of [[a4,true],[a5,false]] as const){for(let i=0;i<lista.length;i+=60){for(const [id,d] of await buscarDistancias(centro,lista.slice(i,i+60),fetch,chegada))r.set(id,d)}}
         setDistancias((atual) => {
           const novo = new Map(atual)
           for (const [id, d] of r) novo.set(`${chave}|${id}`, d)
@@ -77,8 +77,8 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
     }
     // Enquanto as distâncias não chegam, não mostra estimativa; só depois de uma falha.
     if (doLote.size === 0 && !falhou.has(chave)) return {}
-    return escolherRotas(candidatos, doLote, FATORES.tortuosidade.valor)
-  }, [chave, candidatos, falhou, distancias])
+    return escolherRotas(escolherCandidatos(pontos), doLote, FATORES.tortuosidade.valor)
+  }, [chave, candidatos, falhou, distancias,pontos])
 
   // 3. Geometria das rotas escolhidas.
   useEffect(() => {
@@ -111,7 +111,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
       const geometria = r.estimada ? null : (geometrias.get(`${chave}|${r.pontoId}`) ?? null)
       resultado[categoria] = {
         ...r,
-        geometria: geometria,
+        geometria,
       }
     }
     return resultado
