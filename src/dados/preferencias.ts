@@ -119,7 +119,7 @@ export function removerFornecedor(p:Preferencias,id:string):Preferencias{
  const classificacoes={...p.classificacoes};delete classificacoes[id]
  return {...p,classificacoes,desligados:p.desligados.filter(d=>d!==id),proprios:p.proprios.filter(f=>f.id!==id)}
 }
-export function aplicarClassificacao(p:Ponto,preferencias:Preferencias):Ponto{
+export function aplicarClassificacao<T extends Ponto>(p:T,preferencias:Preferencias):T{
  const q={...p,...preferencias.classificacoes?.[p.id]}
  return q.situacao==='cadastrado'&&!conferenciaCompativel(q,q.conferencia)?{...q,situacao:'mapeado',conferencia:undefined}:q
 }
