@@ -8,6 +8,8 @@ import { PainelResultado } from './carbono/PainelResultado'
 import { montarPremissas } from './carbono/resultado'
 import { sistemasTipologia } from './carbono/tipologias'
 import { PainelTipologias } from './carbono/PainelTipologias'
+import {avaliarTerreno,lerTerrenos,CHAVE,valoresComparacao,type TerrenoSalvo} from './carbono/comparacao'
+import {PainelComparacao} from './carbono/PainelComparacao'
 import { PainelCenarios } from './carbono/PainelCenarios'
 import { INSTRUCAO_INICIAL, NOME_APP } from './compartilhado/app'
 import { CATEGORIA_POR_ID } from './compartilhado/categorias'
@@ -58,6 +60,7 @@ function App() {
   const [aceiteIndicadores,setAceiteIndicadores]=useState(SEM_ACEITE)
   const [modoCor,setModoCor]=useState<ModoCor>('material')
   const [filtrosVisuais,setFiltrosVisuais]=useState<FiltroVisual>(FILTROS)
+  const [terrenosComparacao,setTerrenosComparacao]=useState<TerrenoSalvo[]>(()=>{try{return lerTerrenos(localStorage.getItem(CHAVE))}catch{return []}})
   const [sistemaMapa,setSistemaMapa]=useState<IdSistema>('concreto')
   const [aceitesD5,setAceitesD5]=useState<Record<string,string>>({})
   const [soCadastrados,setSoCadastrados]=useState(false)
@@ -151,7 +154,8 @@ function App() {
   const unidades=new Set(rotasNoMapa.map(r=>r.unidadeCarbono))
   const carbonoComparavel=unidades.size===1&&!unidades.has(undefined)&&!unidades.has('mista')
   const valorRota=(r:RotaNoMapa)=>modoCor==='distancia'?r.distanciaKm:modoCor==='massa'?r.massaT:modoCor==='carbono'&&carbonoComparavel?r.carbono:null
-  const dominio=intervalo(rotasNoMapa.map(valorRota))
+  const resultadosComparacao=useMemo(()=>terrenosComparacao.flatMap(t=>avaliarTerreno(t,{edificio,transportes,aceite:aceiteIndicadores,alternativas:{},raio:raioKm},sistemaMapa)?.filter(c=>c.id==='base').map(c=>c.resultado)??[]),[terrenosComparacao,edificio,transportes,aceiteIndicadores,raioKm,sistemaMapa])
+  const dominio=intervalo([...rotasNoMapa.map(valorRota),...valoresComparacao(resultadosComparacao,modoCor,carbonoComparavel?[...unidades][0]:undefined)])
   const unidadeMapa=modoCor==='distancia'?'km':modoCor==='massa'?'t':carbonoComparavel?[...unidades][0]??'':'CO₂ / CO₂e incompatíveis'
   const pontosVisiveis=pontos.filter(p=>visivel(p,filtrosVisuais))
   const rotasVisiveis=rotasNoMapa.filter(r=>r.categoriaId&&filtrosVisuais.materiais.includes(r.categoriaId)&&(r.pontoId?.startsWith('d5/')?filtrosVisuais.estados.includes('mapeado'):pontosVisiveis.some(p=>p.id===r.pontoId))).map(r=>({...r,cor:modoCor==='material'?r.cor:corQuantitativa(r.categoriaId!,valorRota(r),dominio),rotulo:(r.estimada?'≈ ':'')+(modoCor==='material'?r.distanciaKm.toLocaleString('pt-BR',{maximumFractionDigits:1})+' km':valorRota(r)==null?'pendente':valorRota(r)!.toLocaleString('pt-BR',{maximumFractionDigits:2})+' '+unidadeMapa)}))
@@ -265,6 +269,7 @@ function App() {
         <PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
         <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
         <PainelIndicadores resultados={resultados} sistemas={sistemas} aceite={aceiteIndicadores} setAceite={setAceiteIndicadores}/>
+        <PainelComparacao salvos={terrenosComparacao} setSalvos={setTerrenosComparacao} lote={lote} pontos={todosPontos} distancias={distanciasCenario} hipoteses={{edificio,transportes,aceite:aceiteIndicadores,alternativas:{},raio:raioKm}} pronto={!!lote&&estadoBase.tipo==='pronta'&&!estadoRotas.calculando} fonteBase={estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente'} ids={configuracoesTransporte.map(c=>c.id)}/>
         <PainelResultado
           temLote={lote !== null}
           sistemas={sistemas}
