@@ -1,0 +1,5 @@
+export function formatarIndicador(v:number|null){if(v===null||!Number.isFinite(v))return 'Pendente';if(v!==0&&Math.abs(v)<0.0001)return v.toExponential(4).replace('.',',');return v.toLocaleString('pt-BR',{maximumFractionDigits:8})}
+export const ROTULOS_D6:Record<string,string>={energia_diesel_b15_pci:'Poder calorífico inferior do diesel B15',energia_eletrico_2c_edelivery11_tomada_perda_10_mj_tkm:'Energia elétrica na tomada (perda de 10%)',frete_antt_a_carga_geral_2e_ccd:'Coeficiente de deslocamento — 2 eixos',frete_antt_a_carga_geral_2e_cc:'Coeficiente de carga e descarga — 2 eixos',pol_ineavar_semipesado_2024_nox_g_km:'Óxidos de nitrogênio — escapamento',pol_ineavar_semipesado_2024_mp_comb_g_km:'Material particulado — combustão'}
+export const ROTULOS_GRUPO={cg:'Carga geral',gsna:'Granel sólido não agrícola',gsa:'Granel sólido agrícola',gl:'Granel líquido'}
+export const ROTULOS_VEICULO:Record<string,string>={'2c':'Caminhão rígido — 2 eixos','3c':'Caminhão rígido — 3 eixos','2s3':'Cavalo 2 + semirreboque 3 eixos','3s3':'Cavalo 3 + semirreboque 3 eixos'}
+export function unidadeEmissao(u?:string){return u==='kgCO2'?'kgCO₂':u==='kgCO2e'?'kgCO₂e':null}

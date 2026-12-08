@@ -1,3 +1,4 @@
+import {unidadeEmissao} from './apresentacaoIndicadores'
 import {REFERENCIAS,chaveReferencia} from '../dados/referenciaD5'
 import {avisoOrigem} from '../dados/elegibilidade'
 import { useState } from 'react'
@@ -135,7 +136,7 @@ export function PainelResultado(props: Props) {
                         : `${d.distanciaInformada ? 'informada: ' : d.estimada ? '≈ ' : ''}${d.distanciaKm.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`}
                     </td>
                     <td className={d.kgCO2e === null ? 'num pendente' : 'num'}>
-                      {d.kgCO2e === null ? 'pendente' : d.unidadeEmissao==='mista'?'pendente — fronteiras distintas':formatarCarbono(emUnidade(d.kgCO2e, unidade, area), unidade).replace('kgCO₂e',d.unidadeEmissao==='kgCO2'?'kgCO₂':'kgCO₂e')}
+                      {d.kgCO2e === null ? 'pendente' : !unidadeEmissao(d.unidadeEmissao)?'pendente — unidade não harmonizada':formatarCarbono(emUnidade(d.kgCO2e, unidade, area), unidade).replace('kgCO₂e',d.unidadeEmissao==='kgCO2'?'kgCO₂':'kgCO₂e')}
                     </td>
                   </tr>
                 ))}
@@ -145,7 +146,7 @@ export function PainelResultado(props: Props) {
         </>
       )}
 
-      <h3 className="subtitulo">Premissas</h3>
+      <details><summary>Premissas, fontes e limites metodológicos</summary>
       <ul className="premissas">
         {premissas.map((p, k) => (
           <li key={k} className={`premissa ${p.tipo}`}>
@@ -153,7 +154,7 @@ export function PainelResultado(props: Props) {
           </li>
         ))}
       </ul>
-      <p className="fonte">Fontes completas e notas em src/dados-fixos/ e no README.</p>
+      <p className="fonte">Fontes completas e notas em src/dados-fixos/ e no README.</p></details>
     </section>
   )
 }

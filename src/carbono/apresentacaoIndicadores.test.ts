@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest'
+import {formatarIndicador,unidadeEmissao} from './apresentacaoIndicadores'
+describe('C9 apresentação',()=>{it('distingue zero, pendente e valores pequenos',()=>{expect(formatarIndicador(null)).toBe('Pendente');expect(formatarIndicador(0)).toBe('0');expect(formatarIndicador(.00060049)).toBe('0,00060049');expect(formatarIndicador(1e-10)).not.toBe('0')});it('não presume CO2e quando unidade desconhecida',()=>{expect(unidadeEmissao('kgCO2')).toBe('kgCO₂');expect(unidadeEmissao('kgCO2e')).toBe('kgCO₂e');expect(unidadeEmissao('mista')).toBeNull();expect(unidadeEmissao()).toBeNull()})})
