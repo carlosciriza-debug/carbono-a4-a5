@@ -30,7 +30,7 @@ const PRETO = '#000000'
 setWorkerUrl(urlWorkerMapLibre)
 
 export type ControleMapa = {
-  capturar2D: () => Promise<import('../painel/exportacoes').CapturaMapa>
+  capturar2D: (ajustar?:boolean) => Promise<import('../painel/exportacoes').CapturaMapa>
   irPara: (resultado: ResultadoBusca) => void
   desenharLote: () => void
   apagarLote: () => void
@@ -210,7 +210,7 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
           },
         })
       }
-      m.addLayer({id:'rotas-rotulos',type:'symbol',source:'rotas',layout:{'symbol-placement':'line-center','text-field':['get','rotulo'],'text-font':['Noto Sans Bold'],'text-size':12},paint:{'text-color':'#000000','text-halo-color':'#ffffff','text-halo-width':2}})
+      m.addLayer({id:'rotas-rotulos',type:'symbol',source:'rotas',layout:{'symbol-placement':'line-center','text-keep-upright':true,'text-field':['get','rotulo'],'text-font':['Noto Sans Bold'],'text-size':12},paint:{'text-color':'#000000','text-halo-color':'#ffffff','text-halo-width':2}})
       const dicaRota = new Popup({ closeButton: false, closeOnClick: false, offset: 8 })
       for (const camada of ['rotas-estrada', 'rotas-estimadas']) {
         m.on('mousemove', camada, (e) => {
@@ -367,10 +367,10 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
   }, [])
 
   useImperativeHandle(ref, () => ({
-    async capturar2D(){
+    async capturar2D(ajustar=false){
       const m=mapa.current;if(!m||!m.isStyleLoaded())throw new Error('Mapa ainda não carregado.')
-      const anterior={pitch:m.getPitch(),bearing:m.getBearing()};const camada='contexto-edificacoes-3d';const vis=m.getLayer(camada)?m.getLayoutProperty(camada,'visibility'):null
-      try{if(m.getLayer(camada))m.setLayoutProperty(camada,'visibility','none');m.jumpTo({pitch:0,bearing:0});return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{m.off('render',render);reject(new Error('Mapa não respondeu à captura.'))},5000);function render(){clearTimeout(timer);try{const origem=m!.getCanvas(),imagem=document.createElement('canvas');imagem.width=origem.width;imagem.height=origem.height;const ctx=imagem.getContext('2d');if(!ctx)throw new Error('Canvas indisponível.');ctx.drawImage(origem,0,0);const larguraCss=origem.clientWidth;const lat=m!.getCenter().lat;const mPorPx=40075016.686*Math.cos(lat*Math.PI/180)/(512*2**m!.getZoom());resolve({imagem,mPorPx,larguraCss})}catch(e){reject(e)}}m.once('render',render);m.triggerRepaint()})}finally{if(m.getLayer(camada)&&vis)m.setLayoutProperty(camada,'visibility',vis);m.jumpTo(anterior)}
+      const anterior={pitch:m.getPitch(),bearing:m.getBearing(),center:m.getCenter(),zoom:m.getZoom()};const td=desenho.current;const id=loteId.current;const feicao=id===null?undefined:td?.getSnapshotFeature(id);const camada='contexto-edificacoes-3d';const vis=m.getLayer(camada)?m.getLayoutProperty(camada,'visibility'):null
+      try{if(m.getLayer(camada))m.setLayoutProperty(camada,'visibility','none');if(id!==null)td?.deselectFeature(id);m.jumpTo({pitch:0,bearing:0});if(ajustar){const coords=[...rotasAtuais.current.flatMap(r=>r.geometria.geometry.coordinates),...(feicao?.geometry.type==='Polygon'?feicao.geometry.coordinates.flat():[])];if(coords.length){const xs=coords.map(c=>c[0]),ys=coords.map(c=>c[1]);m.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:Math.min(80,Math.floor(Math.min(m.getCanvas().clientWidth,m.getCanvas().clientHeight)/4)),maxZoom:18,duration:0})}}return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{m.off('render',render);reject(new Error('Mapa não respondeu à captura.'))},5000);function render(){clearTimeout(timer);try{const origem=m!.getCanvas(),imagem=document.createElement('canvas');imagem.width=origem.width;imagem.height=origem.height;const ctx=imagem.getContext('2d');if(!ctx)throw new Error('Canvas indisponível.');ctx.drawImage(origem,0,0);const larguraCss=origem.clientWidth;const lat=m!.getCenter().lat;const mPorPx=40075016.686*Math.cos(lat*Math.PI/180)/(512*2**m!.getZoom());resolve({imagem,mPorPx,larguraCss})}catch(e){reject(e)}}m.once('render',render);m.triggerRepaint()})}finally{if(m.getLayer(camada)&&vis)m.setLayoutProperty(camada,'visibility',vis);m.jumpTo(anterior);if(id!==null)td?.selectFeature(id)}
     },
     irPara(resultado) {
       const [oeste, sul, leste, norte] = resultado.caixa

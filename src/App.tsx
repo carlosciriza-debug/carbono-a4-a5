@@ -222,7 +222,7 @@ function App() {
         <PainelTerreno
           lote={lote}
           desenhando={desenhando}
-          aoEscolherEndereco={(r) => {setEndereco(JSON.stringify(r));mapa.current?.irPara(r)}}
+          aoEscolherEndereco={(r) => {setEndereco(r.nome);mapa.current?.irPara(r)}}
           aoDesenhar={() => {
             setAdicao(null)
             mapa.current?.desenharLote()
@@ -269,7 +269,7 @@ function App() {
         <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
         <PainelIndicadores resultados={resultados} sistemas={sistemas} aceite={aceiteIndicadores} setAceite={setAceiteIndicadores}/>
         <PainelComparacao lote={lote} pontos={todosPontos} distancias={distanciasCenario} hipoteses={{edificio,transportes,aceite:aceiteIndicadores,alternativas:{},raio:raioKm}} pronto={!!lote&&estadoBase.tipo==='pronta'&&!estadoRotas.calculando} fonteBase={estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente'} ids={configuracoesTransporte.map(c=>c.id)}/>
-        <PainelExportacoes pronto={!!lote&&!desenhando&&!estadoRotas.calculando&&estadoBase.tipo==='pronta'} capturar={async()=>{if(!mapa.current)throw new Error('Mapa indisponível.');return mapa.current.capturar2D()}} dados={lote?{lote,endereco,edificio,pontos,sistemas,resultados,transportes,aceite:aceiteIndicadores,rotas:rotasVisiveis,raio:raioKm,fonteBase:estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente',premissas,sistemaMapa,modoCor,dominio,unidadeMapa,filtros:filtrosVisuais}:null}/>
+        <PainelExportacoes pronto={!!lote&&!desenhando&&!estadoRotas.calculando&&estadoBase.tipo==='pronta'} capturar={async(ajustar)=>{if(!mapa.current)throw new Error('Mapa indisponível.');return mapa.current.capturar2D(ajustar)}} dados={lote?{lote,endereco,edificio,pontos,sistemas,resultados,transportes,aceite:aceiteIndicadores,rotas:rotasVisiveis,raio:raioKm,fonteBase:estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente',premissas,sistemaMapa,modoCor,dominio,unidadeMapa,filtros:filtrosVisuais}:null}/>
         <PainelResultado
           temLote={lote !== null}
           sistemas={sistemas}
