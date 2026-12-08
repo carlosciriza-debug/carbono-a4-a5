@@ -131,15 +131,15 @@ function conteudoPopup(propriedades: Record<string, unknown>, aoAlternar: () => 
   const caixa = document.createElement('div')
   caixa.className = 'popup-ponto'
   const nome = document.createElement('strong')
-  nome.textContent = String(propriedades.nome)
+  nome.textContent = String(propriedades.categoria)
   const detalhe = document.createElement('p')
-  detalhe.textContent = `${propriedades.categoria}${propriedades.proprio ? ' · fornecedor próprio' : ' · OpenStreetMap'}`
+  detalhe.textContent = `${propriedades.nome}${propriedades.proprio ? ' · fornecedor próprio' : ' · OpenStreetMap'}`
   detalhe.textContent += ' · '+String(propriedades.tipo)+' · '+(propriedades.cadastrado?'cadastrado':'não conferido')
   const botao = document.createElement('button')
   botao.type = 'button'
   botao.textContent = propriedades.ativo ? 'Desligar' : 'Ligar'
   botao.addEventListener('click', aoAlternar)
-  caixa.append(nome, detalhe, botao)
+  const simbolo=document.createElement('img');simbolo.width=34;simbolo.height=34;simbolo.alt=String(propriedades.tipo);simbolo.src=import.meta.env.BASE_URL+'simbolos/'+String(propriedades.tipo)+'.svg';caixa.append(simbolo,nome, detalhe, botao)
   return caixa
 }
 
@@ -245,11 +245,12 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
         type: 'symbol',
         source: 'pontos',
         layout: {
-          'text-field': ['concat',['get','letra'],['case',['get','cadastrado'],'✓',['get','ativo'],'','/']],
+          'text-field': ['case',['get','cadastrado'],'✓',['get','ativo'],'','/'],
+          'text-offset': [0.9,0.9],
           'text-font': ['Noto Sans Bold'],
           'text-size': 13,
-          'text-allow-overlap': true,
-          'text-ignore-placement': true,
+          'text-allow-overlap': false,
+          'text-ignore-placement': false,
         },
         paint: { 'text-color': '#ffffff', 'text-opacity': ['case', ['get', 'ativo'], 1, 0.6] },
       })
@@ -258,7 +259,7 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
       for(const id of Object.keys(CATEGORIA_POR_ID)){
         const img=new Image();img.onload=()=>{if(mapa.current!==m)return;const cv=document.createElement('canvas');cv.width=68;cv.height=68;const ctx=cv.getContext('2d');if(!ctx)return;ctx.drawImage(img,0,0,68,68);if(!m.hasImage('material-'+id))m.addImage('material-'+id,ctx.getImageData(0,0,68,68),{pixelRatio:2});};img.src=import.meta.env.BASE_URL+'simbolos/'+id+'.svg'
       }
-      m.addLayer({id:'pontos-svg',type:'symbol',source:'pontos',layout:{'icon-image':['concat','material-',['get','icone']],'icon-allow-overlap':true,'icon-ignore-placement':true},paint:{'icon-opacity':['case',['get','ativo'],1,0.27]}})
+      m.addLayer({id:'pontos-svg',type:'symbol',source:'pontos',layout:{'icon-image':['concat','material-',['get','icone']],'icon-allow-overlap':false,'icon-ignore-placement':false},paint:{'icon-opacity':['case',['get','ativo'],1,0.27]}})
       const popup = new Popup({ closeButton: true, closeOnClick: true, offset: 12 })
 
       m.on('click', (e) => {
