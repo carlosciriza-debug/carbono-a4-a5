@@ -56,18 +56,19 @@ export function instalarContexto3D(m: MapaMapLibre, mudarModo: (modo:'2d'|'conte
   legenda.setAttribute('role', 'status')
   legenda.setAttribute('aria-live', 'polite')
   if (!fonte) legenda.textContent = 'Contexto 3D indisponível neste mapa base.'
-  const seletor=document.createElement('select');seletor.setAttribute('aria-label','Modo 3D');for(const [v,n] of [['contexto','Contexto'],['rotas','Rotas por massa (extensão)'],['rotas-carbono','Rotas por carbono (extensão)'],['carbono','Carbono (extensão)']]){const o=document.createElement('option');o.value=v;o.textContent=n;seletor.append(o)};seletor.disabled=true;seletor.addEventListener('change',()=>{if(ativo){m.setLayoutProperty(ID,'visibility',seletor.value==='contexto'?'visible':'none');mudarModo(seletor.value as 'contexto'|'rotas'|'rotas-carbono'|'carbono');atualizarLegenda()}});caixa.append(botao,seletor,legenda)
+  const seletor=document.createElement('select');seletor.setAttribute('aria-label','Modo 3D');for(const [v,n] of [['contexto','Architectural White'],['rotas','Rotas por massa (extensão)'],['rotas-carbono','Rotas por carbono (extensão)'],['carbono','Carbono (extensão)']]){const o=document.createElement('option');o.value=v;o.textContent=n;seletor.append(o)};seletor.disabled=true;seletor.addEventListener('change',()=>{if(ativo){m.setLayoutProperty(ID,'visibility',seletor.value==='contexto'?'visible':'none');mudarModo(seletor.value as 'contexto'|'rotas'|'rotas-carbono'|'carbono');atualizarLegenda()}});legenda.style.maxWidth='180px';legenda.style.fontSize='11px';caixa.append(botao,seletor,legenda)
 
   function atualizarLegenda() {
     if (!ativo) return
     const aviso = m.getZoom() < ZOOM_MIN ? ' Aproxime o mapa para ver os volumes.' : ''
     if(seletor.value!=='contexto'){legenda.textContent=seletor.value==='rotas'?'Rotas: largura proporcional à massa (t); extensão opcional.':seletor.value==='rotas-carbono'?'Rotas: largura proporcional ao carbono; unidades mistas mantêm largura padrão.':'Carbono: altura relativa, não metros reais; apenas unidade homogênea e pontos localizados. Extensão opcional.';return}
-    legenda.textContent = 'Contexto · cinza: altura informada; cinza claro: estimativa ou padrão. ' +
+    legenda.textContent = 'Architectural White · cinza: altura informada; cinza claro: estimativa ou padrão. ' +
       (PADRAO === null ? 'Altura padrão pendente.' : 'Padrão sem dados: ' + PADRAO + ' m (um pavimento).') + aviso
   }
   function alternar() {
     if (!fonte) return
     ativo = !ativo
+    if(ativo)seletor.value='contexto'
     m.setLayoutProperty(ID, 'visibility', ativo && seletor.value==='contexto' ? 'visible' : 'none');seletor.disabled=!ativo;mudarModo(ativo?seletor.value as 'contexto'|'rotas'|'rotas-carbono'|'carbono':'2d')
     botao.setAttribute('aria-pressed', String(ativo))
     botao.textContent = ativo ? '3D / 2D' : '2D / 3D'

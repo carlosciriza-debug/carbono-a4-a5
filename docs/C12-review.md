@@ -1,0 +1,2 @@
+# C12 visual revision
+Responsive flow rows replace clipped SVG text; complete names wrap in HTML. Common composition scale across systems per selected unit; unknown values explicitly marked, zero distinct, A1–A3 reference separate. Architectural White resets on entering 3D; constant route widths remain default. Proportional width and carbon columns are optional experimental modes, pending separate design approval. Tests use synthetic values, not actual road validation. Visual acceptance remains pending.
