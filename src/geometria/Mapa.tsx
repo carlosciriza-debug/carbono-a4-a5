@@ -31,7 +31,7 @@ const PRETO = '#000000'
 setWorkerUrl(urlWorkerMapLibre)
 
 export type ControleMapa = {
-  capturar2D: () => Promise<import('../painel/exportacoes').CapturaMapa>
+  capturar2D: (ajustar?:boolean) => Promise<import('../painel/exportacoes').CapturaMapa>
   irPara: (resultado: ResultadoBusca) => void
   desenharLote: () => void
   apagarLote: () => void
@@ -217,7 +217,7 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
           },
         })
       }
-      m.addLayer({id:'rotas-rotulos',type:'symbol',source:'rotas',layout:{'symbol-placement':'line-center','text-field':['get','rotulo'],'text-font':['Noto Sans Bold'],'text-size':12},paint:{'text-color':'#000000','text-halo-color':'#ffffff','text-halo-width':2}})
+      m.addLayer({id:'rotas-rotulos',type:'symbol',source:'rotas',layout:{'symbol-placement':'line-center','text-keep-upright':true,'text-field':['get','rotulo'],'text-font':['Noto Sans Bold'],'text-size':12},paint:{'text-color':'#000000','text-halo-color':'#ffffff','text-halo-width':2}})
       m.addSource('carbono3d',{type:'geojson',data:{type:'FeatureCollection',features:[]}});m.addLayer({id:'carbono3d-volumes',type:'fill-extrusion',source:'carbono3d',layout:{visibility:'none'},paint:{'fill-extrusion-height':['get','altura'],'fill-extrusion-color':['get','cor'],'fill-extrusion-opacity':0.8}});m.addLayer({id:'carbono3d-rotulos',type:'symbol',source:'carbono3d',layout:{visibility:'none','text-field':['get','rotulo'],'text-size':12,'text-font':['Noto Sans Bold']},paint:{'text-color':'#222','text-halo-color':'#fff','text-halo-width':2}});m.on('zoomend',()=>atualizarExtensoes(m,modo3d.current,rotasAtuais.current,pontosAtuais.current));
       const dicaRota = new Popup({ closeButton: false, closeOnClick: false, offset: 8 })
       for (const camada of ['rotas-estrada', 'rotas-estimadas']) {
@@ -376,10 +376,10 @@ export function Mapa({ ref, pontos, rotas, escolhendoLocal, aoEscolherLocal, aoA
   }, [])
 
   useImperativeHandle(ref, () => ({
-    async capturar2D(){
+    async capturar2D(ajustar=false){
       const m=mapa.current;if(!m||!m.isStyleLoaded())throw new Error('Mapa ainda não carregado.')
-      const anterior={pitch:m.getPitch(),bearing:m.getBearing()};const camadas=['contexto-edificacoes-3d','carbono3d-volumes','carbono3d-rotulos'];const vis=camadas.filter(id=>m.getLayer(id)).map(id=>({id,valor:m.getLayoutProperty(id,'visibility')??'visible'}))
-      try{for(const {id} of vis)m.setLayoutProperty(id,'visibility','none');for(const [id,w] of [['rotas-estrada',2.5],['rotas-estimadas',1.25]] as const){if(m.getLayer(id)){m.setPaintProperty(id,'line-width',w);m.setPaintProperty(id,'line-color',['get','cor'])}}m.jumpTo({pitch:0,bearing:0});return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{m.off('render',render);reject(new Error('Mapa não respondeu à captura.'))},5000);function render(){clearTimeout(timer);try{const origem=m!.getCanvas(),imagem=document.createElement('canvas');imagem.width=origem.width;imagem.height=origem.height;const ctx=imagem.getContext('2d');if(!ctx)throw new Error('Canvas indisponível.');ctx.drawImage(origem,0,0);const larguraCss=origem.clientWidth;const lat=m!.getCenter().lat;const mPorPx=40075016.686*Math.cos(lat*Math.PI/180)/(512*2**m!.getZoom());resolve({imagem,mPorPx,larguraCss})}catch(e){reject(e)}}m.once('render',render);m.triggerRepaint()})}finally{for(const {id,valor} of vis)if(m.getLayer(id))m.setLayoutProperty(id,'visibility',valor);m.jumpTo(anterior);atualizarExtensoes(m,modo3d.current,rotasAtuais.current,pontosAtuais.current)}
+      const anterior={pitch:m.getPitch(),bearing:m.getBearing(),center:m.getCenter(),zoom:m.getZoom()};const td=desenho.current;const id=loteId.current;const feicao=id===null?undefined:td?.getSnapshotFeature(id);const camadas=['contexto-edificacoes-3d','carbono3d-volumes','carbono3d-rotulos'];const vis=camadas.filter(id=>m.getLayer(id)).map(id=>({id,valor:m.getLayoutProperty(id,'visibility')??'visible'}))
+      try{for(const {id} of vis)m.setLayoutProperty(id,'visibility','none');for(const [id,w] of [['rotas-estrada',2.5],['rotas-estimadas',1.25]] as const){if(m.getLayer(id)){m.setPaintProperty(id,'line-width',w);m.setPaintProperty(id,'line-color',['get','cor'])}}if(id!==null)td?.deselectFeature(id);m.jumpTo({pitch:0,bearing:0});if(ajustar){const coords=[...rotasAtuais.current.flatMap(r=>r.geometria.geometry.coordinates),...(feicao?.geometry.type==='Polygon'?feicao.geometry.coordinates.flat():[])];if(coords.length){const xs=coords.map(c=>c[0]),ys=coords.map(c=>c[1]);m.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:Math.min(80,Math.floor(Math.min(m.getCanvas().clientWidth,m.getCanvas().clientHeight)/4)),maxZoom:18,duration:0})}}return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{m.off('render',render);reject(new Error('Mapa não respondeu à captura.'))},5000);function render(){clearTimeout(timer);try{const origem=m!.getCanvas(),imagem=document.createElement('canvas');imagem.width=origem.width;imagem.height=origem.height;const ctx=imagem.getContext('2d');if(!ctx)throw new Error('Canvas indisponível.');ctx.drawImage(origem,0,0);const larguraCss=origem.clientWidth;const lat=m!.getCenter().lat;const mPorPx=40075016.686*Math.cos(lat*Math.PI/180)/(512*2**m!.getZoom());resolve({imagem,mPorPx,larguraCss})}catch(e){reject(e)}}m.once('render',render);m.triggerRepaint()})}finally{for(const {id,valor} of vis)if(m.getLayer(id))m.setLayoutProperty(id,'visibility',valor);m.jumpTo(anterior);if(id!==null)td?.selectFeature(id);atualizarExtensoes(m,modo3d.current,rotasAtuais.current,pontosAtuais.current)}
     },
     irPara(resultado) {
       const [oeste, sul, leste, norte] = resultado.caixa

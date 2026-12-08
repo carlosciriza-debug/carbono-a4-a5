@@ -1,0 +1,2 @@
+# C11 review
+Readable address, small pollutant precision, optional D6 TSV columns, optional extent fitting and 2× output canvas. Temporary deselection of lot during export; restore camera and selection. PNG remains partial, JSON retains full evidence. Higher resolution canvas is not necessarily higher native map detail. Browser rendering, route label clipping and print acceptance require visual confirmation.

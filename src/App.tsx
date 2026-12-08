@@ -221,7 +221,7 @@ function App() {
         <SecaoPainel titulo="Terreno"><PainelTerreno
           lote={lote}
           desenhando={desenhando}
-          aoEscolherEndereco={(r) => {setEndereco(JSON.stringify(r));mapa.current?.irPara(r)}}
+          aoEscolherEndereco={(r) => {setEndereco(r.nome);mapa.current?.irPara(r)}}
           aoDesenhar={() => {
             setAdicao(null)
             mapa.current?.desenharLote()
@@ -265,7 +265,7 @@ function App() {
         <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/></SecaoPainel>
         <SecaoPainel titulo="Indicadores"><PainelIndicadores resultados={resultados} sistemas={sistemas} aceite={aceiteIndicadores} setAceite={setAceiteIndicadores}/></SecaoPainel>
         <SecaoPainel titulo="Comparação de terrenos"><PainelComparacao salvos={terrenosComparacao} setSalvos={setTerrenosComparacao} lote={lote} pontos={todosPontos} distancias={distanciasCenario} hipoteses={{edificio,transportes,aceite:aceiteIndicadores,alternativas:{},raio:raioKm}} pronto={!!lote&&estadoBase.tipo==='pronta'&&!estadoRotas.calculando} fonteBase={estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente'} ids={configuracoesTransporte.map(c=>c.id)}/></SecaoPainel>
-        <SecaoPainel titulo="Exportações"><PainelExportarTerreno lote={lote} desenhando={desenhando} rotas={rotasNoMapa} calculandoRotas={estadoRotas.calculando} erroRotas={estadoRotas.erro}/><PainelExportacoes pronto={!!lote&&!desenhando&&!estadoRotas.calculando&&estadoBase.tipo==='pronta'} capturar={async()=>{if(!mapa.current)throw new Error('Mapa indisponível.');return mapa.current.capturar2D()}} dados={lote?{lote,endereco,edificio,pontos,sistemas,resultados,transportes,aceite:aceiteIndicadores,rotas:rotasVisiveis,raio:raioKm,fonteBase:estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente',premissas,sistemaMapa,modoCor,dominio,unidadeMapa,filtros:filtrosVisuais}:null}/></SecaoPainel>
+        <SecaoPainel titulo="Exportações"><PainelExportarTerreno lote={lote} desenhando={desenhando} rotas={rotasNoMapa} calculandoRotas={estadoRotas.calculando} erroRotas={estadoRotas.erro}/><PainelExportacoes pronto={!!lote&&!desenhando&&!estadoRotas.calculando&&estadoBase.tipo==='pronta'} capturar={async(ajustar)=>{if(!mapa.current)throw new Error('Mapa indisponível.');return mapa.current.capturar2D(ajustar)}} dados={lote?{lote,endereco,edificio,pontos,sistemas,resultados,transportes,aceite:aceiteIndicadores,rotas:rotasVisiveis,raio:raioKm,fonteBase:estadoBase.tipo==='pronta'?estadoBase.extraidoEm:'pendente',premissas,sistemaMapa,modoCor,dominio,unidadeMapa,filtros:filtrosVisuais}:null}/></SecaoPainel>
         <SecaoPainel titulo="Diagramas"><PainelDiagramas sistemas={sistemas} resultados={resultados} pontos={pontos}/></SecaoPainel>
         <SecaoPainel titulo="Resultados"><PainelResultado
           temLote={lote !== null}
