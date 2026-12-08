@@ -36,6 +36,7 @@ import {REFERENCIAS,chaveReferencia,rotaReferencia} from './dados/referenciaD5'
 import {selecionarProduto} from './dados/selecionarProduto'
 import { useRotas } from './dados/useRotas'
 import { type ControleMapa, Mapa, type RotaNoMapa } from './geometria/Mapa'
+import {SecaoPainel} from './geometria/SecaoPainel'
 import {LegendaMapa} from './geometria/LegendaMapa'
 import {FILTROS,visivel,intervalo,corQuantitativa,type ModoCor,type FiltroVisual} from './geometria/estiloMapa'
 import { PainelTerreno } from './geometria/PainelTerreno'
@@ -213,7 +214,7 @@ function App() {
           {!lote && !desenhando && <p className="instrucao">{INSTRUCAO_INICIAL}</p>}
         </header>
 
-        <PainelTerreno
+        <SecaoPainel titulo="Terreno"><PainelTerreno
           lote={lote}
           desenhando={desenhando}
           aoEscolherEndereco={(r) => mapa.current?.irPara(r)}
@@ -223,12 +224,9 @@ function App() {
           }}
           aoApagar={() => mapa.current?.apagarLote()}
         >
-          <PainelExportarTerreno lote={lote} desenhando={desenhando} rotas={rotasNoMapa} calculandoRotas={estadoRotas.calculando} erroRotas={estadoRotas.erro} />
-          <PainelEdificio edificio={edificio} aoMudar={setEdificio} destaque={destaque} aoDestacar={setDestaque} />
-        </PainelTerreno>
-
-        <PainelTipologias edificio={edificio} aoMudar={setEdificio}/>
-        <PainelFornecedores
+        </PainelTerreno></SecaoPainel>
+        <SecaoPainel titulo="Edifício"><PainelEdificio edificio={edificio} aoMudar={setEdificio} destaque={destaque} aoDestacar={setDestaque}/><PainelTipologias edificio={edificio} aoMudar={setEdificio}/></SecaoPainel>
+        <SecaoPainel titulo="Fornecedores"><PainelFornecedores
           soCadastrados={soCadastrados} aoFiltrar={setSoCadastrados} aoClassificar={(id,tipo,c)=>mudarPreferencias(p=>({...p,classificacoes:{...p.classificacoes,[id]:{tipo,situacao:c?'cadastrado':'mapeado',conferencia:c}}}))}
           temLote={lote !== null}
           raioKm={raioKm}
@@ -258,10 +256,10 @@ function App() {
           salvouNoNavegador={salvouNoNavegador}
         />
 
-        <section className="secao"><h2>D5 — Cenários ilustrativos</h2><PainelRegistroD5/><p>68 registros pesquisados; 0 autorizados automaticamente; 5 referências elegíveis. Não são fornecedores verificados. Capacidade desconhecida. Aceite por lote, material e configuração; não aplicado aos extremos F11.</p>{REFERENCIAS.map(r=>{const k=chaveReferencia(r),ativo=aceitesD5[chaveLote+'|'+r.produto]===k;return <details key={k}><summary>{r.nome} — {r.produto}</summary><p>{r.limite}</p><p>{r.fonte}</p><label><input type="checkbox" checked={ativo} disabled={soCadastrados||!lote||!rotaReferencia(lote.centro,raioKm,r.produto,k,FATORES.tortuosidade.valor)} onChange={e=>setAceitesD5(a=>({...a,[chaveLote+'|'+r.produto]:e.target.checked?k:''}))}/> Aceito cenário ilustrativo — fornecedor não verificado; distância estimada, não rota real.</label></details>})}</section>
-        <PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
-        <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/>
-        <PainelResultado
+        <section className="secao"><h2>D5 — Cenários ilustrativos</h2><PainelRegistroD5/><p>68 registros pesquisados; 0 autorizados automaticamente; 5 referências elegíveis. Não são fornecedores verificados. Capacidade desconhecida. Aceite por lote, material e configuração; não aplicado aos extremos F11.</p>{REFERENCIAS.map(r=>{const k=chaveReferencia(r),ativo=aceitesD5[chaveLote+'|'+r.produto]===k;return <details key={k}><summary>{r.nome} — {r.produto}</summary><p>{r.limite}</p><p>{r.fonte}</p><label><input type="checkbox" checked={ativo} disabled={soCadastrados||!lote||!rotaReferencia(lote.centro,raioKm,r.produto,k,FATORES.tortuosidade.valor)} onChange={e=>setAceitesD5(a=>({...a,[chaveLote+'|'+r.produto]:e.target.checked?k:''}))}/> Aceito cenário ilustrativo — fornecedor não verificado; distância estimada, não rota real.</label></details>})}</section></SecaoPainel>
+        <SecaoPainel titulo="Transporte"><PainelTransporte materiais={configuracoesTransporte} configs={transportes} mudar={(id,c)=>setTransportes(t=>({...t,[id]:c}))}/>
+        <PainelCenarios sistemas={sistemas} edificio={edificio} transportes={transportes} pontos={pontos} raio={raioKm} distancias={distanciasCenario} temLote={lote!==null}/></SecaoPainel>
+        <SecaoPainel titulo="Resultados"><PainelResultado
           temLote={lote !== null}
           sistemas={sistemas}
           resultados={resultados}
@@ -270,7 +268,8 @@ function App() {
           pontos={pontos}
           premissas={premissas}
           haNaoVerificados={haNaoVerificados}
-        />
+        /></SecaoPainel>
+        <SecaoPainel titulo="Exportações"><PainelExportarTerreno lote={lote} desenhando={desenhando} rotas={rotasNoMapa} calculandoRotas={estadoRotas.calculando} erroRotas={estadoRotas.erro}/></SecaoPainel>
       </aside>
     </div>
   )
