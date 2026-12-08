@@ -1,0 +1,2 @@
+# C10 revision
+Operational comparison excludes unconfirmed suppliers, wrong products and missing road distances. Synthetic dynamic two-site test is not evidence of real supplier verification. D7 remains illustrative, both sites Sudeste. No ranking or claim of environmental superiority. Common map domains use calculated road parcels, emission units kept separate. Real operational acceptance blocked by C7 documentary/dispatch confirmation and missing Norte site. Saved sites are snapshots, not live supplier attestations.
