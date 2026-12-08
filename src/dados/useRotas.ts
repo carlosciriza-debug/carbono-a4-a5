@@ -1,4 +1,5 @@
 import type { Feature, LineString, Position } from 'geojson'
+import {cadastrado} from './elegibilidade'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FATORES } from '../compartilhado/fatores'
 import type { IdCategoria, Rota } from '../compartilhado/terreno'
@@ -11,7 +12,6 @@ import {
   escolherCandidatos,
   escolherRotas,
   ErroRotas,
-  linhaReta,
 } from './rotas'
 
 const ESPERA_ANTES_DE_CONSULTAR_MS = 700
@@ -34,7 +34,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
   const [falhou, setFalhou] = useState<Set<string>>(new Set()) // centros em que o serviço falhou
 
   const chave = centro ? chaveCentro(centro) : null
-  const candidatos = useMemo(() => escolherCandidatos(pontos), [pontos])
+  const candidatos = useMemo(() => [...new Map([...escolherCandidatos(pontos),...pontos.filter(p=>p.ativo&&cadastrado(p))].map(p=>[p.id,p])).values()], [pontos])
 
   // 1. Distâncias por estrada que ainda faltam para este lote.
   useEffect(() => {
@@ -50,7 +50,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
       for (const k of chaves) emConsulta.current.add(k)
       setEstado({ calculando: true, erro: null })
       try {
-        const r = await buscarDistancias(centro, faltando)
+        const a4=faltando.filter(p=>p.categoria!=='residuos'),a5=faltando.filter(p=>p.categoria==='residuos');const r=new Map<string,DistanciaEstrada>();for(const [lista,chegada] of [[a4,true],[a5,false]] as const){for(let i=0;i<lista.length;i+=60){for(const [id,d] of await buscarDistancias(centro,lista.slice(i,i+60),fetch,chegada))r.set(id,d)}}
         setDistancias((atual) => {
           const novo = new Map(atual)
           for (const [id, d] of r) novo.set(`${chave}|${id}`, d)
@@ -77,8 +77,8 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
     }
     // Enquanto as distâncias não chegam, não mostra estimativa; só depois de uma falha.
     if (doLote.size === 0 && !falhou.has(chave)) return {}
-    return escolherRotas(candidatos, doLote, FATORES.tortuosidade.valor)
-  }, [chave, candidatos, falhou, distancias])
+    return escolherRotas(escolherCandidatos(pontos), doLote, FATORES.tortuosidade.valor)
+  }, [chave, candidatos, falhou, distancias,pontos])
 
   // 3. Geometria das rotas escolhidas.
   useEffect(() => {
@@ -95,7 +95,7 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
       const k = `${chave}|${r.pontoId}`
       geometriaEmConsulta.current.add(k)
       // As consultas entram na fila de 1 por segundo do módulo de rotas.
-      buscarGeometria(centro, ponto.coordenadas)
+      ;(ponto.categoria==='residuos'?buscarGeometria(ponto.coordenadas,centro):buscarGeometria(centro,ponto.coordenadas))
         .then(({ geometria }) => setGeometrias((atual) => new Map(atual).set(k, geometria)))
         .catch(() => {
           // Sem geometria, a rota aparece como linha reta, mas a distância continua a do OSRM.
@@ -108,11 +108,10 @@ export function useRotas(centro: Position | null, pontos: PontoComDistancia[]) {
     const resultado: Partial<Record<IdCategoria, Rota>> = {}
     if (!centro || !chave) return resultado
     for (const [categoria, r] of Object.entries(rotasSemGeometria) as [IdCategoria, Rota][]) {
-      const ponto = candidatos.find((p) => p.id === r.pontoId)
       const geometria = r.estimada ? null : (geometrias.get(`${chave}|${r.pontoId}`) ?? null)
       resultado[categoria] = {
         ...r,
-        geometria: geometria ?? (ponto ? linhaReta(ponto.coordenadas, centro) : null),
+        geometria,
       }
     }
     return resultado

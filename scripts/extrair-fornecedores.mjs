@@ -67,6 +67,7 @@ for (const [i, categoria] of categorias.entries()) {
     pontos.push({
       id: `${el.type}/${el.id}`,
       nome: el.tags?.name ?? null,
+      tipo: el.tags?.man_made === 'works' ? 'fabrica' : el.tags?.shop ? 'revenda' : 'nao_classificado',
       categoria: categoria.id,
       lon: Number(lon.toFixed(6)),
       lat: Number(lat.toFixed(6)),

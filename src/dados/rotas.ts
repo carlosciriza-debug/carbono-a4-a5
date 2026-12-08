@@ -82,8 +82,8 @@ function coordenadasUrl(lista: Position[]): string {
   return lista.map(([lon, lat]) => `${lon.toFixed(6)},${lat.toFixed(6)}`).join(';')
 }
 
-export function montarUrlMatriz(servidor: string, centro: Position, destinos: Position[]): string {
-  return `${servidor}/table/v1/driving/${coordenadasUrl([centro, ...destinos])}?sources=0&annotations=distance&generate_hints=false`
+export function montarUrlMatriz(servidor: string, centro: Position, destinos: Position[], chegada=false): string {
+  return `${servidor}/table/v1/driving/${coordenadasUrl([centro, ...destinos])}?${chegada?'destinations=0':'sources=0'}&annotations=distance&generate_hints=false`
 }
 
 export function montarUrlRota(servidor: string, de: Position, para: Position): string {
@@ -121,16 +121,17 @@ export async function buscarDistancias(
   centro: Position,
   destinos: { id: string; coordenadas: Position }[],
   buscar: typeof fetch = fetch,
+  chegada=false,
 ): Promise<Map<string, DistanciaEstrada>> {
   const resultado = new Map<string, DistanciaEstrada>()
   if (destinos.length === 0) return resultado
   const dados = await consultar<{ distances: (number | null)[][] }>(
-    (s) => montarUrlMatriz(s, centro, destinos.map((d) => d.coordenadas)),
+    (s) => montarUrlMatriz(s, centro, destinos.map((d) => d.coordenadas),chegada),
     buscar,
   )
   // A linha 0 da matriz é o lote; a coluna 0 é ele mesmo.
   destinos.forEach((d, i) => {
-    const metros = dados.distances[0][i + 1]
+    const metros = chegada?dados.distances[i+1][0]:dados.distances[0][i + 1]
     resultado.set(d.id, { km: metros === null ? null : metros / 1000 })
   })
   return resultado

@@ -1,3 +1,5 @@
+import {REFERENCIAS,chaveReferencia} from '../dados/referenciaD5'
+import {avisoOrigem} from '../dados/elegibilidade'
 import { useState } from 'react'
 import { CATEGORIA_POR_ID } from '../compartilhado/categorias'
 import type { Edificio, IdCategoria, IdSistema, Ponto, ResultadoSistema } from '../compartilhado/terreno'
@@ -32,7 +34,7 @@ export function PainelResultado(props: Props) {
   const [unidade, setUnidade] = useState<Unidade>('total')
   const area = edificio.areaConstruidaM2
   const comparavel=false // Inventários parciais e referências CO2/WTW não harmonizados.
-  const nomePonto = (id: string | null) => (id ? (pontos.find((p) => p.id === id)?.nome ?? 'Sem nome') : '—')
+  const nomePonto = (id: string | null) => id?.startsWith('d5/') ? (REFERENCIAS.find(r=>'d5/'+chaveReferencia(r)===id)?.nome??id)+' — cenário ilustrativo, não verificado' : (id ? (pontos.find((p) => p.id === id)?.nome ?? 'Sem nome') : '—')
   const iTabela = Math.max(0, sistemas.findIndex((s) => s.id === destaque))
   const sistemaTabela = sistemas[iTabela]
   const resultadoTabela = resultados[iTabela]
@@ -126,7 +128,7 @@ export function PainelResultado(props: Props) {
                       {d.substituicao && <span className="selo">geral</span>}
                     </td>
                     <td className="num">{formatarT(d.massaT)}{d.modulo==='A4'&&<small> · líquida {formatarT(d.massaLiquidaT??null)} · resíduo {formatarT(d.massaResiduoT??null)}</small>}</td>
-                    <td>{d.distanciaInformada ? 'Trecho informado' : nomePonto(d.pontoId)}</td>
+                    <td>{d.distanciaInformada ? 'Trecho informado' : nomePonto(d.pontoId)}{d.modulo==='A4'&&d.pontoId&&<small> {d.pontoId.startsWith('d5/')?'Trecho anterior não comprovado; proxy.':avisoOrigem(pontos.find(p=>p.id===d.pontoId))}</small>}</td>
                     <td className="num">
                       {d.distanciaKm === null
                         ? '—'

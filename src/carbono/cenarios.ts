@@ -31,5 +31,5 @@ export function cenariosProntos(ids:string[],base:Transportes,opcoes:Record<stri
  {id:'melhor',nome:'Melhor caso',regra:'proximo',transportes:montar('melhor'),premissa:'Menor fator rodoviário dentre alternativas explicitamente aceitas por material; não é otimização de viagens nem garantia de viabilidade.'},
  {id:'pior',nome:'Pior caso',regra:'distante',transportes:montar('pior'),premissa:'Fornecedor ativo mais distante no raio; maior fator dentre alternativas aceitas com retorno vazio integral. Sem alternativa válida: pendente.'}]
 }
-export function avaliarCenario(c:Cenario,sistemas:Sistema[],e:Edificio,rotas:Rotas){return sistemas.map(s=>({id:s.id,nome:s.nome,resultado:calcularSistema(s,e,rotas,FATORES,c.transportes)}))}
+export function avaliarCenario(c:Cenario,sistemas:Sistema[],e:Edificio,rotas:Rotas,selecao?:Parameters<typeof calcularSistema>[5]){return sistemas.map(s=>({id:s.id,nome:s.nome,resultado:calcularSistema(s,e,rotas,FATORES,c.transportes,selecao)}))}
 export function faixaComparavel(a:(number|null)[],mesmasParcelas:boolean){return mesmasParcelas&&a.length===3&&a.every(v=>v!==null&&Number.isFinite(v))?{min:Math.min(...a as number[]),max:Math.max(...a as number[])}:null}
