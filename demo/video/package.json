@@ -1,0 +1,25 @@
+{
+  "name": "carbono-a4-a5-video",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Vídeo de demonstração: o mesmo edifício em dois terrenos (DEMO_VIDEO.md).",
+  "scripts": {
+    "gravar": "node gravar.mjs",
+    "estudio": "remotion studio",
+    "stills": "node stills.mjs",
+    "render": "remotion render Demo ../out/demo.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/google-fonts": "4.0.547",
+    "playwright-core": "1.65.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.1",
+    "typescript": "7.0.2"
+  }
+}
