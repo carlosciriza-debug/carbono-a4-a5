@@ -37,3 +37,4 @@ fontes/
 demo/out/
 demo/data/cache/
 demo/assets/clipes/
+demo/video/public/*.mp4
