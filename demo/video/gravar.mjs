@@ -16,7 +16,9 @@ import { chromium } from 'playwright-core'
 
 const URL_FERRAMENTA = 'https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/'
 const CHROMIUM = `${homedir()}/Library/Caches/ms-playwright/chromium-1243/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`
-const PASTA = new URL('../data/cache/gravacao/', import.meta.url)
+// PARTE=exportar grava só a exportação (com um terreno), numa pasta própria, sem apagar a gravação principal.
+const PARTE = process.env.PARTE
+const PASTA = new URL(PARTE ? `../data/cache/gravacao-${PARTE}/` : '../data/cache/gravacao/', import.meta.url)
 const TELA = { width: 1920, height: 1080 }
 const RAIO_KM = '200'
 const VIAGEM_MS = 6500 // mesma duração de voo nos dois terrenos
@@ -26,7 +28,7 @@ const dados = JSON.parse(await readFile(new URL('../data/demo-data.json', import
 const CASOS = [
   { id: 'rio', busca: 'Rua do Senado, Rio de Janeiro' },
   { id: 'friburgo', busca: 'Avenida Alberto Braune, Nova Friburgo' },
-].filter((c) => !SO || c.id === SO)
+].filter((c) => (PARTE === 'exportar' ? c.id === 'friburgo' : !SO || c.id === SO))
 
 await rm(PASTA, { recursive: true, force: true })
 await mkdir(new URL('quadros/', PASTA), { recursive: true })
@@ -35,6 +37,11 @@ const navegador = await chromium.launch({ executablePath: CHROMIUM, headless: tr
 const contexto = await navegador.newContext({ viewport: TELA, deviceScaleFactor: 1, locale: 'pt-BR', acceptDownloads: true })
 const pagina = await contexto.newPage()
 const esperar = (ms) => pagina.waitForTimeout(ms)
+
+// Falhas de rede e respostas de erro dos serviços externos ficam registradas em marcas.json.
+const falhasDeRede = []
+pagina.on('requestfailed', (r) => falhasDeRede.push({ url: r.url().slice(0, 120), erro: r.failure()?.errorText }))
+pagina.on('response', (r) => { if (r.status() >= 400) falhasDeRede.push({ url: r.url().slice(0, 120), status: r.status() }) })
 
 // Gravação: quadros do próprio navegador (CDP screencast), com o horário de cada um.
 const quadros = []
@@ -196,7 +203,7 @@ for (const caso of CASOS) {
   marcar(`${caso.id}-fim`)
 }
 
-if (!SO) try {
+if (!SO || PARTE === 'exportar') try {
   // Vista 3D do entorno do último terreno.
   const [lon, lat] = dados.casos.friburgo.centro
   marcar('3d-inicio')
@@ -217,7 +224,18 @@ if (!SO) try {
   const botao = pagina.locator('button', { hasText: 'Baixar ZIP 3D' }).first()
   await botao.scrollIntoViewIfNeeded()
   await esperar(800)
-  const [baixado] = await Promise.all([pagina.waitForEvent('download', { timeout: 60_000 }).catch(() => null), botao.click()])
+  // O contexto do terreno vem de um serviço público que às vezes responde 502: tenta até 4 vezes, com pausa.
+  let baixado = null
+  for (let tentativa = 1; tentativa <= 4 && !baixado; tentativa++) {
+    marcar(`exportar-tentativa-${tentativa}`)
+    ;[baixado] = await Promise.all([pagina.waitForEvent('download', { timeout: 75_000 }).catch(() => null), botao.click()])
+    if (!baixado) {
+      const aviso = await pagina.evaluate(() => [...document.querySelectorAll('.erro, [role=alert], p')].map((e) => e.innerText).find((t) => /indispon|erro|falh/i.test(t)) ?? null)
+      console.log('  sem download:', aviso)
+      marcas[`exportar-aviso-${tentativa}`] = aviso
+      await esperar(30_000)
+    }
+  }
   if (baixado) {
     await baixado.saveAs(new URL(baixado.suggestedFilename(), PASTA).pathname)
     marcas.exportado = baixado.suggestedFilename()
@@ -252,5 +270,6 @@ execFileSync('ffmpeg', [
   '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', new URL('quadros.txt', PASTA).pathname,
   '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', new URL('ferramenta.mp4', PASTA).pathname,
 ])
+marcas.falhasDeRede = falhasDeRede
 await writeFile(new URL('marcas.json', PASTA), JSON.stringify({ gravadoEm: new Date(t0).toISOString(), url: URL_FERRAMENTA, raioKm: Number(RAIO_KM), marcas }, null, 2))
 console.log(quadros.length, 'quadros gravados')
