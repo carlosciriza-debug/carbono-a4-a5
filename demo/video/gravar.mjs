@@ -158,6 +158,8 @@ for (const caso of CASOS) {
   // A câmera abre para o bairro enquanto as rotas aparecem (DEMO_VIDEO_R04, seção 6).
   marcar(`${caso.id}-bairro`)
   await camera('mapa.easeTo({ center: a.c, zoom: 14.5, duration: 3500, essential: true })', { c: [lon, lat] })
+  await esperar(3700)
+  await camera(PARADO) // segura a câmera até o mapa base carregar
 
   // Espera as rotas por estrada: todas com traçado (antes dele, a rota é uma linha reta).
   let estaveis = 0
@@ -194,13 +196,13 @@ for (const caso of CASOS) {
   marcar(`${caso.id}-fim`)
 }
 
-if (!SO) {
+if (!SO) try {
   // Vista 3D do entorno do último terreno.
   const [lon, lat] = dados.casos.friburgo.centro
   marcar('3d-inicio')
   await camera('mapa.flyTo({ center: a.c, zoom: 17.2, pitch: 0, bearing: 0, duration: 2500, essential: true })', { c: [lon, lat] })
   await esperar(2800)
-  await pagina.getByRole('button', { name: '2D / 3D' }).click()
+  await pagina.locator('button', { hasText: '2D / 3D' }).first().click({ timeout: 10_000 })
   await esperar(1500)
   await camera('mapa.easeTo({ center: a.c, zoom: 17.4, pitch: 60, bearing: -35, duration: 3500, essential: true })', { c: [lon, lat] })
   await esperar(3800)
@@ -208,19 +210,24 @@ if (!SO) {
   await esperar(6300)
   marcar('3d-fim')
 
-  // Exportação da prancha PNG pela própria ferramenta.
+  // Exportação do terreno em 3D (OBJ) pela própria ferramenta. A prancha PNG tem um defeito
+  // conhecido de captura (revisão R02), então a cena usa o ZIP 3D (DEMO_VIDEO_R04, seção 3).
   marcar('exportar-inicio')
   await abrirSecao('Exportações')
-  const botao = pagina.locator('button', { hasText: 'Exportar prancha PNG' }).first()
+  const botao = pagina.locator('button', { hasText: 'Baixar ZIP 3D' }).first()
   await botao.scrollIntoViewIfNeeded()
   await esperar(800)
   const [baixado] = await Promise.all([pagina.waitForEvent('download', { timeout: 60_000 }).catch(() => null), botao.click()])
   if (baixado) {
-    await baixado.saveAs(new URL(`prancha-${baixado.suggestedFilename()}`, PASTA).pathname)
-    marcas.prancha = baixado.suggestedFilename()
+    await baixado.saveAs(new URL(baixado.suggestedFilename(), PASTA).pathname)
+    marcas.exportado = baixado.suggestedFilename()
   }
   await esperar(2500)
   marcar('exportar-fim')
+} catch (erro) {
+  // Uma falha aqui não pode custar a gravação dos dois terrenos.
+  marcas.erro3d = String(erro).split('\n')[0]
+  console.error('3D/exportação falhou:', marcas.erro3d)
 }
 
 const fim = Date.now() / 1000
