@@ -38,3 +38,5 @@ demo/out/
 demo/data/cache/
 demo/assets/clipes/
 demo/video/public/*.mp4
+demo/voz/.venv/
+demo/audio/

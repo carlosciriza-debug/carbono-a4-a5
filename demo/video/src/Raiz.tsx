@@ -1,6 +1,6 @@
 import { AbsoluteFill, Composition, Img, Sequence, staticFile, useCurrentFrame, interpolate } from 'remotion'
-import { CENARIO_CARBONO, CENARIO_KM, CENAS, FPS, KM, M, MC, ME, NARRACAO } from './dados'
-import { CenaFerramenta, COR, Distancias, Etiqueta, FONTE, Gravacao, Legendas, MARGEM, Surgir, type Trecho } from './pecas'
+import { blocos, CENARIO_CARBONO, CENARIO_KM, CENAS, FPS, KM, legendas, M, ME, VOZ } from './dados'
+import { CenaFerramenta, COR, Distancias, Etiqueta, FONTE, Gravacao, Legendas, MARGEM, Narracao, Surgir, type Trecho } from './pecas'
 
 const q = (s: number) => Math.round(s * FPS)
 const titulo = { fontFamily: FONTE, fontWeight: 700, lineHeight: 1.08, margin: 0 } as const
@@ -10,12 +10,12 @@ const REDE = [
   'M90 40L330 120L560 60', 'M330 120L300 330L60 300L90 40', 'M300 330L520 360L560 60', 'M60 300L20 560L260 600L300 330',
   'M260 600L500 640L520 360', 'M560 60L700 200L520 360', 'M700 200L690 520L500 640', 'M20 560L240 720L500 640',
 ]
-const Abertura = () => {
+const Abertura = ({ t1, t2, quadros }: { t1: number; t2: number; quadros: number }) => {
   const f = useCurrentFrame()
   const traco = (de: number) => ({ strokeDasharray: 1600, strokeDashoffset: interpolate(f, [de, de + 70], [1600, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) })
   return (
     <>
-      <Sequence durationInFrames={q(7)}>
+      <Sequence durationInFrames={q(t1)}>
         <AbsoluteFill style={{ background: COR.escuro, color: '#fff', padding: MARGEM }}>
           <Etiqueta cor="#bbb">[FAU UFRJ / LABORATÓRIO AVANÇADO DE IA]&nbsp;&nbsp;&nbsp;[2026.2]</Etiqueta>
           <h1 style={{ ...titulo, fontSize: 104, marginTop: 110, width: 900 }}>O carbono tem um endereço.</h1>
@@ -31,7 +31,7 @@ const Abertura = () => {
           </svg>
         </AbsoluteFill>
       </Sequence>
-      <Sequence from={q(7)} durationInFrames={q(11)}>
+      <Sequence from={q(t1)} durationInFrames={q(t2 - t1)}>
         <AbsoluteFill style={{ background: '#fff', padding: MARGEM }}>
           <Etiqueta>[O PROBLEMA]</Etiqueta>
           <h1 style={{ ...titulo, fontSize: 72, marginTop: 24, width: 1560 }}>No primeiro esboço, as distâncias de transporte muitas vezes são desconhecidas.</h1>
@@ -49,8 +49,8 @@ const Abertura = () => {
           </svg>
         </AbsoluteFill>
       </Sequence>
-      <Sequence from={q(18)}>
-        <CenaFerramenta rotulo="[A FERRAMENTA]" lugar="CarbonRoute" trechos={[{ arquivo: 'principal.mp4', de: M.inicio, ate: M['rio-chegada'] + 0.3, quadros: q(12) }]} />
+      <Sequence from={q(t2)}>
+        <CenaFerramenta rotulo="[A FERRAMENTA]" lugar="CarbonRoute" trechos={[{ arquivo: 'principal.mp4', de: M.inicio, ate: M['rio-chegada'] + 0.3, quadros: quadros - q(t2) }]} />
       </Sequence>
     </>
   )
@@ -83,7 +83,7 @@ const Arquiteto = ({ quadros }: { quadros: number }) => (
 // ---------- Cena 3: vibe coding (slides 10 e 8) ----------
 const VibeCoding = ({ quadros }: { quadros: number }) => (
   <>
-    <Sequence durationInFrames={q(12)}>
+    <Sequence durationInFrames={q(11)}>
       <AbsoluteFill style={{ background: '#fff', padding: MARGEM }}>
         <Etiqueta>[COMO FOI DESENVOLVIDO]</Etiqueta>
         <h1 style={{ ...titulo, fontSize: 72, marginTop: 24, width: 1600 }}>A IA escreve o código. As pessoas respondem pelo que é publicado.</h1>
@@ -93,19 +93,21 @@ const VibeCoding = ({ quadros }: { quadros: number }) => (
         </Surgir>
       </AbsoluteFill>
     </Sequence>
-    <Sequence from={q(12)}>
+    <Sequence from={q(11)}>
       <AbsoluteFill style={{ background: '#fff', padding: MARGEM, paddingTop: 80 }}>
         <Etiqueta>[O QUE MUDOU DESDE A ÚLTIMA ENTREGA]</Etiqueta>
         <h1 style={{ ...titulo, fontSize: 68, marginTop: 20 }}>Do mapa plano ao terreno com contexto.</h1>
         <div style={{ display: 'flex', gap: 48, marginTop: 44 }}>
           <div>
             <Etiqueta>[ANTES · PROTÓTIPO DE NOVEMBRO]</Etiqueta>
-            <Img src={staticFile('antes-slide8.jpg')} style={{ width: 824, height: 516, display: 'block', marginTop: 12 }} />
+            <div style={{ width: 824, height: 516, overflow: 'hidden', position: 'relative', marginTop: 12 }}>
+              <Img src={staticFile('antes.png')} style={{ position: 'absolute', height: 580, left: -40, top: -40 }} />
+            </div>
           </div>
-          <Surgir de={q(4)}>
+          <Surgir de={q(5)}>
             <Etiqueta>[AGORA · VISTA 3D DE CONTEXTO]</Etiqueta>
             <div style={{ width: 824, height: 516, overflow: 'hidden', position: 'relative', marginTop: 12 }}>
-              <Gravacao trechos={[{ arquivo: 'principal.mp4', de: M['3d-inicio'] + 4, ate: M['3d-fim'], quadros: quadros - q(16) }]} style={{ position: 'absolute', height: 516, left: -60 }} />
+              <Gravacao trechos={[{ arquivo: 'principal.mp4', de: M['3d-inicio'] + 4, ate: M['3d-fim'], quadros: quadros - q(16) }]} style={{ position: 'absolute', height: 860, left: -330, top: -200 }} />
             </div>
           </Surgir>
         </div>
@@ -126,9 +128,9 @@ const Terreno = ({ rotulo, lugar, tempo, km }: { rotulo: string; lugar: string; 
     <Distancias km={km} escuro tamanho={36} />
   </div>
 )
-const Fechamento = () => (
+const Fechamento = ({ corte }: { corte: number }) => (
   <>
-    <Sequence durationInFrames={q(18)}>
+    <Sequence durationInFrames={q(corte)}>
       <AbsoluteFill style={{ background: COR.escuro, padding: MARGEM, paddingTop: 64 }}>
         <Etiqueta cor="#bbb">[DEMONSTRAÇÃO]</Etiqueta>
         <h1 style={{ ...titulo, fontSize: 68, color: '#fff', margin: '14px 0 26px' }}>Mesmo edifício, dois terrenos.</h1>
@@ -139,7 +141,7 @@ const Fechamento = () => (
         <div style={{ fontFamily: FONTE, fontSize: 22, color: '#bbb', position: 'absolute', right: MARGEM, top: 76 }}>Dados © colaboradores do OpenStreetMap</div>
       </AbsoluteFill>
     </Sequence>
-    <Sequence from={q(18)}>
+    <Sequence from={q(corte)}>
       <AbsoluteFill style={{ background: '#fff', padding: MARGEM }}>
         <Etiqueta>[QUALIDADE DOS DADOS]</Etiqueta>
         <h1 style={{ ...titulo, fontSize: 72, marginTop: 24, width: 1500 }}>A IA escreve o código. A ciência fornece os números.</h1>
@@ -165,7 +167,7 @@ const Creditos = () => (
       <Etiqueta cor="#bbb">[EQUIPE]</Etiqueta><div>Bruno Heringer · Carlos Shiba · Stan Specht</div>
       <Etiqueta cor="#bbb">[PROFESSOR]</Etiqueta><div>Prof. Dr. Lucas Rosse Caldas</div>
       <Etiqueta cor="#bbb">[DISCIPLINA]</Etiqueta><div>Laboratório Avançado de Inteligência Artificial · FAU UFRJ · 2026.2</div>
-      <Etiqueta cor="#bbb">[NARRAÇÃO]</Etiqueta><div>Narração gerada por IA · [FALTA: nome da ferramenta de voz]</div>
+      <Etiqueta cor="#bbb">[NARRAÇÃO]</Etiqueta><div>Narração gerada por IA · {VOZ}</div>
     </div>
     <div style={{ position: 'absolute', left: MARGEM, bottom: 70, fontSize: 30, color: '#bbb', width: 1600 }}>
       © 2026 Bruno Heringer, Carlos Shiba e Stan Specht. Todos os direitos reservados. Dados de mapa © colaboradores do OpenStreetMap.
@@ -180,21 +182,26 @@ const SlideFinal = () => (
     <div style={{ fontSize: 42, lineHeight: 1.35, width: 1640 }}>
       Esta disciplina está vinculada ao projeto de pesquisa do Prof. Dr. Lucas Rosse Caldas intitulado “Digitalização do ambiente construído sustentável: avaliação de metodologias e ferramentas para a mitigação da mudança climática e incentivo de uma economia circular no setor de Arquitetura, Engenharia, Construção e Operação”, que recebe financiamento da FAPERJ e do CNPq.
     </div>
-    <div style={{ display: 'flex', gap: 64, alignItems: 'center', marginTop: 80 }}>
-      {LOGOS.map((l) => <Img key={l} src={staticFile(l)} style={{ height: 130, objectFit: 'contain' }} />)}
+    <div style={{ display: 'flex', gap: 56, alignItems: 'center', marginTop: 80, width: 1696 }}>
+      {LOGOS.map((l) => <Img key={l} src={staticFile(l)} style={{ height: 96, maxWidth: 250, objectFit: 'contain' }} />)}
     </div>
   </AbsoluteFill>
 )
 
-const Cena = ({ id, quadros }: { id: string; quadros: number }) => {
-  const legendas = NARRACAO[id] ? <Legendas linhas={NARRACAO[id]} quadros={quadros} escuro={false} /> : null
+const Cena = ({ id, audio, segundos }: { id: string; audio: string | null; segundos: number }) => {
+  const quadros = q(segundos)
+  const linhas = audio ? legendas(audio, segundos) : []
+  const som = audio ? <Narracao arquivo={audio} blocos={blocos(audio, segundos)} /> : null
+  const extra = <>{som}<Legendas linhas={linhas} /></>
   switch (id) {
-    case '1-abertura': return <><Abertura />{legendas}</>
-    case '2a-rio': return <CenaFerramenta rotulo="[TERRENO A]" lugar="Rio de Janeiro" trechos={trechosDoCaso('rio', quadros)} km={KM.rio} kmDe={Math.round(quadros * 0.8)}>{legendas}</CenaFerramenta>
-    case '2b-friburgo': return <CenaFerramenta rotulo="[TERRENO B]" lugar="Nova Friburgo" trechos={trechosDoCaso('friburgo', quadros)} km={KM.friburgo} kmDe={Math.round(quadros * 0.8)}>{legendas}</CenaFerramenta>
-    case '2c-arquiteto': return <><Arquiteto quadros={quadros} />{legendas}</>
-    case '3-vibe-coding': return <><VibeCoding quadros={quadros} />{legendas}</>
-    case '4-fechamento': return <><Fechamento />{legendas}</>
+    // A capa acompanha a primeira frase; o diagrama "? km", a segunda; a ferramenta, a terceira.
+    case '1-abertura': return <><Abertura t1={linhas[2].de - 0.2} t2={linhas[5].de - 0.2} quadros={quadros} />{extra}</>
+    case '2a-rio': return <CenaFerramenta rotulo="[TERRENO A]" lugar="Rio de Janeiro" trechos={trechosDoCaso('rio', quadros)} km={KM.rio} kmDe={Math.round(quadros * 0.78)}>{extra}</CenaFerramenta>
+    case '2b-friburgo': return <CenaFerramenta rotulo="[TERRENO B]" lugar="Nova Friburgo" trechos={trechosDoCaso('friburgo', quadros)} km={KM.friburgo} kmDe={Math.round(quadros * 0.78)}>{extra}</CenaFerramenta>
+    case '2c-arquiteto': return <><Arquiteto quadros={quadros} />{extra}</>
+    case '3-vibe-coding': return <><VibeCoding quadros={quadros} />{extra}</>
+    // Os dois terrenos ficam na tela até a fala do tempo; depois, o cenário ilustrativo.
+    case '4-fechamento': return <><Fechamento corte={linhas[4].de - 0.2} />{extra}</>
     case '5-creditos': return <Creditos />
     default: return <SlideFinal />
   }
@@ -207,7 +214,7 @@ const Demo = () => {
       {CENAS.map((c) => {
         const de = inicio
         inicio += q(c.s)
-        return <Sequence key={c.id} from={de} durationInFrames={q(c.s)}><Cena id={c.id} quadros={q(c.s)} /></Sequence>
+        return <Sequence key={c.id} from={de} durationInFrames={q(c.s)}><Cena id={c.id} audio={c.audio} segundos={c.s} /></Sequence>
       })}
     </AbsoluteFill>
   )

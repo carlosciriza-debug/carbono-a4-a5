@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion'
+import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion'
 import { FPS, MATERIAIS } from './dados'
 
 export const COR = { escuro: '#242424', cinza: '#696969', roxo: '#8B4F9E', magenta: '#B54FA8', ouro: '#E8B923', lilas: '#F1E6F3' }
@@ -15,27 +15,27 @@ export const Etiqueta = ({ children, cor = COR.cinza, tamanho = 30 }: { children
   <span style={{ fontFamily: FONTE, fontSize: tamanho, letterSpacing: 1, color: cor, textTransform: 'uppercase' }}>{children}</span>
 )
 
-// Legenda da narração, sempre visível. Divide o tempo da cena pelo tamanho de cada frase
-// até a etapa 4, quando passa a seguir o áudio.
-export const Legendas = ({ linhas, quadros, escuro = false }: { linhas: string[]; quadros: number; escuro?: boolean }) => {
-  const f = useCurrentFrame()
-  const total = linhas.reduce((s, l) => s + l.length, 0)
-  let inicio = 0
-  let atual = linhas[linhas.length - 1]
-  for (const l of linhas) {
-    const dura = (l.length / total) * quadros
-    if (f < inicio + dura) {
-      atual = l
-      break
-    }
-    inicio += dura
-  }
+// Legenda da narração, sincronizada com o áudio. A linha fica na tela até a próxima começar.
+export const Legendas = ({ linhas, escuro = false }: { linhas: { texto: string; de: number; ate: number }[]; escuro?: boolean }) => {
+  const t = useCurrentFrame() / FPS
+  const atual = [...linhas].reverse().find((l) => t >= l.de)
+  if (!atual) return null
   return (
     <div style={{ position: 'absolute', left: MARGEM, right: MARGEM, bottom: 40, fontFamily: FONTE, fontSize: 40, lineHeight: 1.2, color: escuro ? '#fff' : '#000' }}>
-      <span style={{ background: escuro ? COR.escuro : '#fff', padding: '6px 14px', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>{atual}</span>
+      <span style={{ background: escuro ? COR.escuro : '#fff', padding: '6px 14px' }}>{atual.texto}</span>
     </div>
   )
 }
+
+export const Narracao = ({ arquivo, blocos }: { arquivo: string; blocos: { de: number; ate: number; em: number }[] }) => (
+  <>
+    {blocos.map((b, i) => (
+      <Sequence key={i} from={Math.round(b.em * FPS)} durationInFrames={Math.ceil((b.ate - b.de) * FPS)} layout="none">
+        <Audio src={staticFile(`${arquivo}.wav`)} startFrom={Math.round(b.de * FPS)} endAt={Math.round(b.ate * FPS)} />
+      </Sequence>
+    ))}
+  </>
+)
 
 export const Distancias = ({ km, escuro = false, tamanho = 44 }: { km: number[]; escuro?: boolean; tamanho?: number }) => (
   <div style={{ display: 'flex', gap: escuro ? 28 : 56, alignItems: 'center', fontFamily: FONTE }}>
