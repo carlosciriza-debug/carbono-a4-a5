@@ -1,0 +1,429 @@
+{
+  "gravadoEm": "2026-12-09T10:44:45.849Z",
+  "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/",
+  "raioKm": 200,
+  "marcas": {
+    "inicio": 1.502,
+    "friburgo-chegada": 2.846,
+    "friburgo-desenho": 20.218,
+    "friburgo-lote": 23.256,
+    "friburgo-area": "1.536 m²",
+    "friburgo-bairro": 23.661,
+    "friburgo-rotas-prontas": 34.215,
+    "friburgo-fornecedores": 34.398,
+    "friburgo-distancias": 39.005,
+    "friburgo-rotas": [
+      {
+        "categoria": "Concreto e cimento",
+        "linha": "Rota exploratória: CSN Cimento · 238,3 km por estrada"
+      },
+      {
+        "categoria": "Aço",
+        "linha": "Rota exploratória: CSN Aços Longos · 236,2 km por estrada"
+      },
+      {
+        "categoria": "Madeira",
+        "linha": "Rota exploratória: Vm Madeiras · 78,5 km por estrada"
+      },
+      {
+        "categoria": "Agregados",
+        "linha": "Rota exploratória: Sem nome · 27,5 km por estrada"
+      },
+      {
+        "categoria": "Material de construção em geral",
+        "linha": "Rota exploratória: Estrelar · 75,9 km por estrada"
+      },
+      {
+        "categoria": "Destino de resíduos",
+        "linha": "Rota exploratória: Sem nome · 70,9 km por estrada"
+      }
+    ],
+    "friburgo-fim": 44.591,
+    "3d-inicio": 44.592,
+    "3d-fim": 59.047,
+    "exportar-inicio": 59.047,
+    "exportar-tentativa-1": 60.338,
+    "exportar-aviso-1": "Serviço OpenStreetMap indisponível (HTTP 502). Tente novamente mais tarde.",
+    "exportar-tentativa-2": 165.398,
+    "exportado": "carbonroute-terreno-3d.zip",
+    "exportar-fim": 207.297,
+    "falhasDeRede": [
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/concreto.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/aco.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/madeira.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/agregados.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/geral.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/residuos.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/fabrica.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/distribuidor.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/revenda.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/nao_classificado.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/mapeado.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/cadastrado.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/proprio.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/simbolos/inativo.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/assets/maplibre-gl-worker-BZdkatZW.mjs",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/dados/fornecedores-br.json",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/styles/positron",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/favicon.svg",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/4/7.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/5/7.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/6/7.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/7/7.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/4/9.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/4/8.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/7/9.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/7/8.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/4/5/8.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/5/12/16.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/5/11/16.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/5/13/16.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/5/10/16.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/5/10/17.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/5/10/18.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/6/24/37.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/6/23/37.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/6/25/37.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/6/22/36.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/6/22/35.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/6/22/37.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/48/73.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/49/73.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/47/73.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/50/73.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/50/72.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/50/71.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/47/72.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/47/71.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/7/49/71.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/99/144.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/99/143.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/99/145.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/97/145.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/98/145.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/96/145.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/97/144.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/98/143.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/96/144.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/8/96/143.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/9/195/288.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/9/194/288.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/9/194/289.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/9/194/287.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/10/391/578.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/10/390/578.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/10/392/578.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/10/389/578.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/10/389/577.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/10/389/576.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/11/782/1155.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/11/781/1155.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/11/783/1155.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/11/780/1155.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/12/1564/2309.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/12/1563/2309.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/12/1565/2309.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/12/1562/2309.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/12/1562/2308.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/13/3126/4616.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/13/3126/4615.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/13/3126/4617.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6254/9232.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6254/9233.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6254/9231.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6254/9231.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6256/9234.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6255/9234.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6257/9234.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6254/9234.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6256/9234.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6255/9234.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6257/9234.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6254/9231.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14/6254/9234.pbf",
+        "erro": "net::ERR_ABORTED"
+      },
+      {
+        "url": "https://overpass-api.de/api/interpreter",
+        "status": 502
+      }
+    ]
+  }
+}

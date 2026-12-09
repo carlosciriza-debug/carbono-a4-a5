@@ -1,0 +1,1 @@
+CarbonRoute R01 | 13 filter symbols + site pin. Reconstructed vector artwork; test at 34 px. Status icons are neutral for the rail; apply material colour to map status rings. Filter off opacity 22%; inactive supplier marker 27% plus slash. Supplier type icons appear beside material on hover. All artwork is editable SVG.

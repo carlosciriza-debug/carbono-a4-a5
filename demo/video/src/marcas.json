@@ -1,0 +1,82 @@
+{
+  "gravadoEm": "2026-12-09T10:34:31.163Z",
+  "url": "https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/",
+  "raioKm": 200,
+  "marcas": {
+    "inicio": 1.502,
+    "rio-chegada": 2.811,
+    "rio-desenho": 24.532,
+    "rio-lote": 25.529,
+    "rio-area": "1.014 m²",
+    "rio-bairro": 25.936,
+    "rio-rotas-prontas": 38.823,
+    "rio-fornecedores": 38.919,
+    "rio-distancias": 46.668,
+    "rio-rotas": [
+      {
+        "categoria": "Concreto e cimento",
+        "linha": "Rota exploratória: CSN Cimento · 134,1 km por estrada"
+      },
+      {
+        "categoria": "Aço",
+        "linha": "Rota exploratória: CSN Aços Longos · 132 km por estrada"
+      },
+      {
+        "categoria": "Madeira",
+        "linha": "Rota exploratória: Sem nome · 11,1 km por estrada"
+      },
+      {
+        "categoria": "Agregados",
+        "linha": "Rota exploratória: Sem nome · 13 km por estrada"
+      },
+      {
+        "categoria": "Material de construção em geral",
+        "linha": "Rota exploratória: Irmãos Unidos · 0,5 km por estrada"
+      },
+      {
+        "categoria": "Destino de resíduos",
+        "linha": "Rota exploratória: Sem nome · 6,5 km por estrada"
+      }
+    ],
+    "rio-fim": 52.249,
+    "friburgo-chegada": 52.249,
+    "friburgo-desenho": 68.467,
+    "friburgo-lote": 71.49,
+    "friburgo-area": "1.536 m²",
+    "friburgo-bairro": 71.898,
+    "friburgo-rotas-prontas": 83.451,
+    "friburgo-fornecedores": 83.63,
+    "friburgo-distancias": 91.47,
+    "friburgo-rotas": [
+      {
+        "categoria": "Concreto e cimento",
+        "linha": "Rota exploratória: CSN Cimento · 238,3 km por estrada"
+      },
+      {
+        "categoria": "Aço",
+        "linha": "Rota exploratória: CSN Aços Longos · 236,2 km por estrada"
+      },
+      {
+        "categoria": "Madeira",
+        "linha": "Rota exploratória: Vm Madeiras · 78,5 km por estrada"
+      },
+      {
+        "categoria": "Agregados",
+        "linha": "Rota exploratória: Sem nome · 27,5 km por estrada"
+      },
+      {
+        "categoria": "Material de construção em geral",
+        "linha": "Rota exploratória: Estrelar · 75,9 km por estrada"
+      },
+      {
+        "categoria": "Destino de resíduos",
+        "linha": "Rota exploratória: Sem nome · 70,9 km por estrada"
+      }
+    ],
+    "friburgo-fim": 97.032,
+    "3d-inicio": 97.032,
+    "3d-fim": 111.476,
+    "exportar-inicio": 111.476,
+    "exportar-fim": 175.289
+  }
+}

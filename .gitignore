@@ -32,3 +32,11 @@ dist-ssr
 
 # PDFs das fontes (lidos localmente, não versionados)
 fontes/
+
+# Vídeo de demonstração: saída e cache não versionados
+demo/out/
+demo/data/cache/
+demo/assets/clipes/
+demo/video/public/*.mp4
+demo/voz/.venv/
+demo/audio/

@@ -1,0 +1,191 @@
+{
+ "voz": "pm_alex",
+ "modelo": "Kokoro-82M",
+ "cenas": {
+  "cena1": {
+   "duracao": 27.68,
+   "linhas": [
+    {
+     "texto": "Quem projeta um edifício costuma escolher o terreno sem saber de onde vêm os materiais,",
+     "de": 0.3,
+     "ate": 5.68
+    },
+    {
+     "texto": "nem quanto carbono o transporte deles emite.",
+     "de": 5.68,
+     "ate": 8.4
+    },
+    {
+     "texto": "Na disciplina de Laboratório Avançado de Inteligência Artificial da FAU UFRJ, em 2026.2,",
+     "de": 8.75,
+     "ate": 15.12
+    },
+    {
+     "texto": "desenvolvemos o CarbonRoute para ajudar arquitetos",
+     "de": 15.12,
+     "ate": 18.74
+    },
+    {
+     "texto": "a enxergar essa distância ainda no estudo preliminar.",
+     "de": 18.74,
+     "ate": 22.57
+    },
+    {
+     "texto": "Vamos mostrar como ele funciona com o mesmo edifício em dois terrenos.",
+     "de": 22.92,
+     "ate": 27.37
+    }
+   ]
+  },
+  "cena2a": {
+   "duracao": 21.4,
+   "linhas": [
+    {
+     "texto": "Neste exemplo, queremos saber se o lugar muda a pegada de um edifício de 1.000 m².",
+     "de": 0.3,
+     "ate": 5.88
+    },
+    {
+     "texto": "Começamos buscando o endereço no Centro do Rio e desenhando o lote.",
+     "de": 6.22,
+     "ate": 10.45
+    },
+    {
+     "texto": "A ferramenta localiza os fornecedores mapeados",
+     "de": 10.8,
+     "ate": 13.92
+    },
+    {
+     "texto": "e traça a rota por estrada de cada material.",
+     "de": 13.92,
+     "ate": 16.9
+    },
+    {
+     "texto": "Observem: o cimento vem de 134 quilômetros.",
+     "de": 17.25,
+     "ate": 21.1
+    }
+   ]
+  },
+  "cena2b": {
+   "duracao": 9.03,
+   "linhas": [
+    {
+     "texto": "Agora, o mesmo edifício em Nova Friburgo.",
+     "de": 0.3,
+     "ate": 3.12
+    },
+    {
+     "texto": "A mesma fábrica fica a 238 quilômetros: a estrada quase dobra.",
+     "de": 3.48,
+     "ate": 8.72
+    }
+   ]
+  },
+  "cena2c": {
+   "duracao": 8.95,
+   "linhas": [
+    {
+     "texto": "Com isso, o arquiteto compara terrenos e sistemas construtivos antes de decidir,",
+     "de": 0.3,
+     "ate": 5.29
+    },
+    {
+     "texto": "vê o entorno em 3D e exporta o terreno para o projeto.",
+     "de": 5.29,
+     "ate": 8.65
+    }
+   ]
+  },
+  "cena3": {
+   "duracao": 27.45,
+   "linhas": [
+    {
+     "texto": "Desenvolvemos a ferramenta com vibe coding:",
+     "de": 0.3,
+     "ate": 2.94
+    },
+    {
+     "texto": "descrevemos em linguagem natural o que ela deveria fazer",
+     "de": 2.94,
+     "ate": 6.38
+    },
+    {
+     "texto": "e usamos a IA para gerar e modificar o código.",
+     "de": 6.38,
+     "ate": 9.2
+    },
+    {
+     "texto": "No primeiro teste, percebemos que o mapa era plano",
+     "de": 9.55,
+     "ate": 12.55
+    },
+    {
+     "texto": "e não mostrava o entorno do lote.",
+     "de": 12.55,
+     "ate": 14.52
+    },
+    {
+     "texto": "Pedimos à IA a visualização em 3D e a exportação do terreno com contexto,",
+     "de": 14.88,
+     "ate": 19.7
+    },
+    {
+     "texto": "e repetimos o teste com o mesmo lote.",
+     "de": 19.7,
+     "ate": 22.15
+    },
+    {
+     "texto": "Na tela, vocês veem o entorno em volumes e os arquivos prontos para o CAD.",
+     "de": 22.5,
+     "ate": 27.15
+    }
+   ]
+  },
+  "cena4": {
+   "duracao": 33.33,
+   "linhas": [
+    {
+     "texto": "No caso apresentado, a ferramenta mostrou",
+     "de": 0.3,
+     "ate": 2.87
+    },
+    {
+     "texto": "que o endereço muda a estrada dos materiais.",
+     "de": 2.87,
+     "ate": 5.62
+    },
+    {
+     "texto": "Uma limitação é que o carbono só é calculado com fornecedores conferidos por uma pessoa;",
+     "de": 5.97,
+     "ate": 11.51
+    },
+    {
+     "texto": "na próxima versão, queremos ampliar essa base conferida.",
+     "de": 11.51,
+     "ate": 15.03
+    },
+    {
+     "texto": "O processo realizado pela nossa ferramenta leva poucos minutos,",
+     "de": 15.38,
+     "ate": 19.27
+    },
+    {
+     "texto": "enquanto pelo método tradicional levaria horas de pesquisa e medição no mapa.",
+     "de": 19.27,
+     "ate": 24.03
+    },
+    {
+     "texto": "Aprendemos vibe coding, o uso de add-ons, programação colaborativa",
+     "de": 24.38,
+     "ate": 28.4
+    },
+    {
+     "texto": "e, acima de tudo, pensamento crítico e analítico diante do que a IA entrega.",
+     "de": 28.4,
+     "ate": 33.02
+    }
+   ]
+  }
+ }
+}
