@@ -1,35 +1,42 @@
-// Grava a ferramenta publicada fazendo os dois casos, com os mesmos passos e tempos
-// (DEMO_VIDEO.md, seções 5 e 7). Saída: ../data/cache/gravacao/*.webm e marcas.json.
+// Grava a versão preview-3d da ferramenta para a cena 2 do vídeo (DEMO_VIDEO_R03, seções 2 a 4).
+// Saída em ../data/cache/gravacao/: ferramenta.mp4, marcas.json (tempos e valores lidos da tela)
+// e a prancha PNG exportada pela própria ferramenta.
 //
-// A interface é usada como um usuário usaria: busca de endereço, raio, desenho do lote.
-// Só a câmera do mapa é conduzida pelo script, para os dois casos terem o mesmo enquadramento.
+// A interface é usada como uma pessoa usaria: abrir seções, buscar o endereço, escolher o raio,
+// desenhar o lote, alternar 2D/3D e exportar. Só a câmera do mapa é conduzida pelo script, para os
+// dois terrenos terem o mesmo enquadramento, a mesma ordem de passos e a mesma duração.
+//
+// Uso: node gravar.mjs            (Rio, Nova Friburgo, 3D e exportação)
+//      SO=rio node gravar.mjs     (gravação de teste de um terreno)
 
 import { execFileSync } from 'node:child_process'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { chromium } from 'playwright-core'
 
-const URL_FERRAMENTA = 'https://obrunoheringer1.github.io/carbono-a4-a5/'
+const URL_FERRAMENTA = 'https://carlosciriza-debug.github.io/carbono-a4-a5/preview-3d/'
 const CHROMIUM = `${homedir()}/Library/Caches/ms-playwright/chromium-1243/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`
 const PASTA = new URL('../data/cache/gravacao/', import.meta.url)
-const L = { width: 1920, height: 1080 }
+const TELA = { width: 1920, height: 1080 }
+const RAIO_KM = '200'
+const VIAGEM_MS = 6500 // mesma duração de voo nos dois terrenos
+const SO = process.env.SO
 
 const dados = JSON.parse(await readFile(new URL('../data/demo-data.json', import.meta.url), 'utf8'))
-const SO = process.env.SO
 const CASOS = [
   { id: 'rio', busca: 'Rua do Senado, Rio de Janeiro' },
   { id: 'friburgo', busca: 'Avenida Alberto Braune, Nova Friburgo' },
-]
+].filter((c) => !SO || c.id === SO)
 
 await rm(PASTA, { recursive: true, force: true })
-await mkdir(PASTA, { recursive: true })
+await mkdir(new URL('quadros/', PASTA), { recursive: true })
 
 const navegador = await chromium.launch({ executablePath: CHROMIUM, headless: true, args: ['--use-angle=metal', '--ignore-gpu-blocklist'] })
-const contexto = await navegador.newContext({ viewport: L, deviceScaleFactor: 1, locale: 'pt-BR' })
+const contexto = await navegador.newContext({ viewport: TELA, deviceScaleFactor: 1, locale: 'pt-BR', acceptDownloads: true })
 const pagina = await contexto.newPage()
+const esperar = (ms) => pagina.waitForTimeout(ms)
 
 // Gravação: quadros do próprio navegador (CDP screencast), com o horário de cada um.
-await mkdir(new URL('quadros/', PASTA), { recursive: true })
 const quadros = []
 const cdp = await contexto.newCDPSession(pagina)
 cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
@@ -38,32 +45,41 @@ cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
   writeFile(new URL(`quadros/${nome}`, PASTA), Buffer.from(data, 'base64'))
   await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
 })
-const t0 = Date.now()
+
+let t0 = 0
 const marcas = {}
 const marcar = (nome) => {
   marcas[nome] = (Date.now() - t0) / 1000
-  console.log(nome.padEnd(24), marcas[nome].toFixed(1), 's')
+  console.log(nome.padEnd(26), marcas[nome].toFixed(1), 's')
 }
-const esperar = (ms) => pagina.waitForTimeout(ms)
-const parado = `return new Promise((ok) => { const f = () => (mapa.isMoving() ? setTimeout(f, 100) : setTimeout(ok, 300)); f() })`
 
-// Acesso ao mapa da página pela árvore do React (o componente Mapa guarda a instância num useRef).
-async function camera(funcao, args) {
+// Acesso ao mapa pela árvore do React (o componente do mapa guarda a instância num useRef).
+async function camera(corpo, args) {
   return pagina.evaluate(
-    ([corpo, a]) => {
-      const el = document.querySelector('.mapa')
-      const chave = Object.keys(el).find((k) => k.startsWith('__reactFiber$'))
-      let hook = el[chave].return.memoizedState
-      let mapa = null
-      while (hook && !mapa) {
-        const v = hook.memoizedState?.current
-        if (v && typeof v.flyTo === 'function') mapa = v
-        hook = hook.next
+    ([c, a]) => {
+      if (!window.__mapa) {
+        const el = document.querySelector('.mapa')
+        let fibra = el[Object.keys(el).find((k) => k.startsWith('__reactFiber$'))]
+        for (let n = 0; n < 8 && fibra && !window.__mapa; n++, fibra = fibra.return) {
+          for (let h = fibra.memoizedState; h; h = h.next) {
+            if (typeof h.memoizedState?.current?.flyTo === 'function') window.__mapa = h.memoizedState.current
+          }
+        }
       }
-      return new Function('mapa', 'a', corpo)(mapa, a)
+      return new Function('mapa', 'a', c)(window.__mapa, a)
     },
-    [funcao, args],
+    [corpo, args],
   )
+}
+const PARADO = 'return new Promise((ok) => { const t0 = Date.now(); const f = () => ((mapa.isMoving() || !mapa.areTilesLoaded()) && Date.now() - t0 < 20000 ? setTimeout(f, 100) : setTimeout(ok, 300)); f() })'
+
+// Abre uma seção do painel clicando no título, como uma pessoa faria.
+async function abrirSecao(titulo) {
+  const resumo = pagina.locator('details > summary', { hasText: new RegExp(`^\\s*${titulo}`) }).first()
+  const aberta = await resumo.evaluate((s) => s.parentElement.open)
+  if (!aberta) await resumo.click()
+  await resumo.scrollIntoViewIfNeeded()
+  await esperar(400)
 }
 
 async function digitar(seletor, texto) {
@@ -72,41 +88,60 @@ async function digitar(seletor, texto) {
   await pagina.type(seletor, texto, { delay: 70 })
 }
 
-await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: L.width, maxHeight: L.height, everyNthFrame: 1 })
+// Valores lidos da tela: a linha "Rota exploratória" de cada categoria da seção Fornecedores.
+const lerRotas = () =>
+  pagina.evaluate(() => {
+    const secao = [...document.querySelectorAll('details')].find((d) => /^Fornecedores/.test(d.querySelector(':scope > summary')?.innerText.trim() ?? ''))
+    const linhas = secao.innerText.split('\n')
+    const saida = []
+    linhas.forEach((l, i) => {
+      const m = l.match(/^Rota (exploratória|estimada|calculada)?:?\s*(.*) · (≈\s*)?([\d.,]+) km/)
+      if (m) saida.push({ categoria: linhas[i - 3]?.trim() || linhas[i - 2]?.trim(), linha: l.trim() })
+    })
+    return saida
+  })
+
 await pagina.goto(URL_FERRAMENTA)
 await pagina.evaluate(() => localStorage.clear())
 await pagina.reload()
-await pagina.waitForSelector('.maplibregl-canvas')
-await esperar(4000)
-await pagina.selectOption('#raio', '200')
+await pagina.waitForSelector('.maplibregl-canvas', { timeout: 60_000 })
+await esperar(3000)
+await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: TELA.width, maxHeight: TELA.height, everyNthFrame: 1 })
+t0 = Date.now()
+await esperar(1500)
 marcar('inicio')
 
-for (const [i, caso] of CASOS.entries()) {
-  if (SO && caso.id !== SO) continue
+// Raio igual nos dois terrenos, escolhido uma vez no começo.
+await abrirSecao('Fornecedores')
+await pagina.selectOption('#raio', RAIO_KM)
+await esperar(800)
+
+for (const caso of CASOS) {
   const d = dados.casos[caso.id]
   const [lon, lat] = d.centro
 
-  // Cena "chegada": busca o endereço e a câmera vai até o lote.
+  // Busca o endereço e a câmera viaja até o lote (mesma duração nos dois terrenos).
   marcar(`${caso.id}-chegada`)
+  await abrirSecao('Terreno')
   await digitar('#endereco', caso.busca)
   await pagina.keyboard.press('Enter')
-  await esperar(900)
-  // A câmera viaja até o lote com a mesma duração nos dois casos (cenas 3 e 6).
-  await camera(`mapa.flyTo({ center: a.c, zoom: 19, duration: 6500, curve: 1.6, essential: true })`, { c: [lon, lat] })
-  await esperar(6800)
-  await camera(parado) // projetar os vértices só com a câmera parada
+  // A busca da ferramenta move a câmera quando o resultado chega; só depois disso o script assume.
+  await pagina.locator('button', { hasText: /^Buscar$/ }).first().waitFor({ state: 'visible', timeout: 20_000 }).catch(() => {})
+  await esperar(1200)
+  await camera(PARADO)
+  await camera(`mapa.flyTo({ center: a.c, zoom: 19, pitch: 0, bearing: 0, duration: ${VIAGEM_MS}, curve: 1.6, essential: true })`, { c: [lon, lat] })
+  await esperar(VIAGEM_MS + 300)
+  await camera(PARADO)
 
-  // Desenho do lote, clicando nos vértices reais.
+  // Desenho do lote nos vértices reais, simplificados como uma pessoa desenharia:
+  // a ferramenta lê um clique a menos de ~40 px do anterior como "terminar o desenho".
   marcar(`${caso.id}-desenho`)
-  await pagina.click('button:has-text("esenhar lote")')
-  const anel = d.poligono.geometry.coordinates[0]
-  const pixels = await camera(`return a.anel.map((p) => { const q = mapa.project(p); return [q.x, q.y] })`, { anel })
-  // Contorno simplificado, como uma pessoa desenharia: vértices a menos de 45 px do último
-  // seriam lidos pela ferramenta como "terminar o desenho" (o lote de Nova Friburgo tem 31 vértices).
+  await pagina.locator('button', { hasText: /esenhar lote/ }).first().click()
+  const pixels = await camera('return a.anel.map((p) => { const q = mapa.project(p); return [q.x, q.y] })', { anel: d.poligono.geometry.coordinates[0] })
   const vertices = []
   for (const v of pixels.slice(0, -1)) {
-    const ultimo = vertices.at(-1)
-    if (!ultimo || Math.hypot(v[0] - ultimo[0], v[1] - ultimo[1]) >= 45) vertices.push(v)
+    const u = vertices.at(-1)
+    if (!u || Math.hypot(v[0] - u[0], v[1] - u[1]) >= 45) vertices.push(v)
   }
   while (vertices.length > 3 && Math.hypot(vertices.at(-1)[0] - vertices[0][0], vertices.at(-1)[1] - vertices[0][1]) < 45) vertices.pop()
   for (const [x, y] of [...vertices, vertices[0]]) {
@@ -115,62 +150,100 @@ for (const [i, caso] of CASOS.entries()) {
     await esperar(110)
   }
   marcar(`${caso.id}-lote`)
-  const areaDesenhada = await pagina.$eval('.medidas dd', (e) => e.textContent)
-  marcas[`${caso.id}-area`] = areaDesenhada
-  console.log('  área desenhada', areaDesenhada, '| área do lote no OSM', d.areaLoteM2, 'm²')
+  await esperar(400)
+  marcas[`${caso.id}-area`] = await pagina.evaluate(() => document.querySelector('.medidas dd')?.textContent)
+  if (!marcas[`${caso.id}-area`]) throw new Error(`O lote de ${caso.id} não foi desenhado; gravação interrompida.`)
+  console.log('  área desenhada', marcas[`${caso.id}-area`], '| área no OSM', d.areaLoteM2, 'm²')
 
-  // Espera as rotas por estrada da ferramenta.
-  await pagina.waitForFunction(() => document.querySelectorAll('.rota').length >= 6 && !document.body.innerText.includes('Calculando rota'), null, { timeout: 90_000 })
-  // ...e o traçado por estrada de todas as rotas (antes dele, a rota aparece como linha reta).
-  for (let k = 0; k < 60; k++) {
-    const prontas = await camera(`const d = mapa.getSource('rotas').serialize().data; return d.features.length >= 6 && d.features.every((f) => f.geometry.coordinates.length > 2)`)
-    if (prontas) break
+  // A câmera abre para o bairro enquanto as rotas aparecem (DEMO_VIDEO_R04, seção 6).
+  marcar(`${caso.id}-bairro`)
+  await camera('mapa.easeTo({ center: a.c, zoom: 14.5, duration: 3500, essential: true })', { c: [lon, lat] })
+
+  // Espera as rotas por estrada: todas com traçado (antes dele, a rota é uma linha reta).
+  let estaveis = 0
+  let anterior = -1
+  for (let k = 0; k < 120 && estaveis < 4; k++) {
     await esperar(500)
+    const n = await camera(
+      "const f = mapa.getSource('rotas')?.serialize().data.features ?? []; return f.length && f.every((x) => x.geometry.coordinates.length > 2) ? f.length : 0",
+    )
+    estaveis = n && n === anterior ? estaveis + 1 : 0
+    anterior = n
   }
   marcar(`${caso.id}-rotas-prontas`)
 
-  // Cena "fornecedores": a câmera abre para mostrar todas as rotas.
-  const geometrias = Object.values(d.categorias).flatMap((c) => c.geometria?.coordinates ?? [])
+  // A câmera abre para mostrar todas as rotas (mesmo procedimento nos dois terrenos).
+  const geometrias = await camera("return mapa.getSource('rotas').serialize().data.features.flatMap((f) => f.geometry.coordinates)")
   const lons = geometrias.map((p) => p[0]).concat(lon)
   const lats = geometrias.map((p) => p[1]).concat(lat)
   marcar(`${caso.id}-fornecedores`)
-  await camera(`mapa.fitBounds(a.b, { padding: { top: 90, bottom: 90, left: 90, right: 90 }, duration: 4000, essential: true })`, {
+  await camera('mapa.fitBounds(a.b, { padding: 110, duration: 4000, essential: true })', {
     b: [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
   })
   await esperar(4300)
-  await camera(parado)
-  await esperar(1500)
+  await camera(PARADO)
 
-  // Cena "distâncias": o painel mostra as rotas e os km.
+  // Painel com as distâncias por estrada.
   marcar(`${caso.id}-distancias`)
-  await pagina.evaluate(() => document.querySelector('#raio').scrollIntoView({ behavior: 'smooth', block: 'start' }))
-  await esperar(5000)
-  const lidas = await pagina.$$eval('.categoria', (cs) => cs.map((c) => c.querySelector('h3').innerText.replace(/\n/g, ' ') + ' => ' + (c.querySelector('.rota')?.innerText ?? '-')))
-  marcas[`${caso.id}-painel`] = lidas
-  await pagina.evaluate(() => document.querySelector('.painel').scrollTo({ top: 0, behavior: 'smooth' }))
-  await esperar(1500)
+  await abrirSecao('Fornecedores')
+  await esperar(3500)
+  marcas[`${caso.id}-rotas`] = await lerRotas()
+  for (const r of marcas[`${caso.id}-rotas`]) console.log('   ', r.categoria, '|', r.linha)
+  await abrirSecao('Terreno')
+  await esperar(1200)
   marcar(`${caso.id}-fim`)
 }
 
+if (!SO) {
+  // Vista 3D do entorno do último terreno.
+  const [lon, lat] = dados.casos.friburgo.centro
+  marcar('3d-inicio')
+  await camera('mapa.flyTo({ center: a.c, zoom: 17.2, pitch: 0, bearing: 0, duration: 2500, essential: true })', { c: [lon, lat] })
+  await esperar(2800)
+  await pagina.getByRole('button', { name: '2D / 3D' }).click()
+  await esperar(1500)
+  await camera('mapa.easeTo({ center: a.c, zoom: 17.4, pitch: 60, bearing: -35, duration: 3500, essential: true })', { c: [lon, lat] })
+  await esperar(3800)
+  await camera('mapa.easeTo({ bearing: 25, duration: 6000, easing: (t) => t, essential: true })')
+  await esperar(6300)
+  marcar('3d-fim')
+
+  // Exportação da prancha PNG pela própria ferramenta.
+  marcar('exportar-inicio')
+  await abrirSecao('Exportações')
+  const botao = pagina.locator('button', { hasText: 'Exportar prancha PNG' }).first()
+  await botao.scrollIntoViewIfNeeded()
+  await esperar(800)
+  const [baixado] = await Promise.all([pagina.waitForEvent('download', { timeout: 60_000 }).catch(() => null), botao.click()])
+  if (baixado) {
+    await baixado.saveAs(new URL(`prancha-${baixado.suggestedFilename()}`, PASTA).pathname)
+    marcas.prancha = baixado.suggestedFilename()
+  }
+  await esperar(2500)
+  marcar('exportar-fim')
+}
+
+const fim = Date.now() / 1000
 await cdp.send('Page.stopScreencast')
 await esperar(500)
 await contexto.close()
 await navegador.close()
 
 // Monta o vídeo a 30 qps: cada quadro dura até a chegada do seguinte. O tempo 0 do vídeo é t0.
-const lista = []
 const inicio = t0 / 1000
-quadros.forEach((q, i) => {
-  const fim = quadros[i + 1]?.t ?? q.t + 0.5
-  const t = Math.max(q.t, inicio)
-  if (fim > t) lista.push(`file 'quadros/${q.nome}'`, `duration ${(fim - t).toFixed(4)}`)
+const usados = quadros.filter((q, i) => (quadros[i + 1]?.t ?? Infinity) > inicio)
+const lista = []
+usados.forEach((q, i) => {
+  const de = Math.max(q.t, inicio)
+  const ate = usados[i + 1]?.t ?? Math.max(q.t + 0.5, fim) // o último quadro vale até o fim da gravação
+  if (ate > de) lista.push(`file 'quadros/${q.nome}'`, `duration ${(ate - de).toFixed(4)}`)
 })
-// Preenche o começo, antes do primeiro quadro, com o primeiro quadro.
-const atraso = Math.max(0, quadros[0].t - inicio)
-lista.unshift(`file 'quadros/${quadros[0].nome}'`, `duration ${atraso.toFixed(4)}`)
+// O concat do ffmpeg só respeita a duração do último quadro se ele for repetido.
+lista.push(`file 'quadros/${usados.at(-1).nome}'`)
 await writeFile(new URL('quadros.txt', PASTA), lista.join('\n') + '\n')
-execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', new URL('quadros.txt', PASTA).pathname,
-  '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', new URL('ferramenta.mp4', PASTA).pathname])
+execFileSync('ffmpeg', [
+  '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', new URL('quadros.txt', PASTA).pathname,
+  '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', new URL('ferramenta.mp4', PASTA).pathname,
+])
+await writeFile(new URL('marcas.json', PASTA), JSON.stringify({ gravadoEm: new Date(t0).toISOString(), url: URL_FERRAMENTA, raioKm: Number(RAIO_KM), marcas }, null, 2))
 console.log(quadros.length, 'quadros gravados')
-await writeFile(new URL('marcas.json', PASTA), JSON.stringify({ gravadoEm: new Date(t0).toISOString(), url: URL_FERRAMENTA, marcas }, null, 2))
-console.log(JSON.stringify(marcas, null, 1))
