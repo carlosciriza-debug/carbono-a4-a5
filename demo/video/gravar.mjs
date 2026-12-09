@@ -20,7 +20,8 @@ const CHROMIUM = `${homedir()}/Library/Caches/ms-playwright/chromium-1243/chrome
 const PARTE = process.env.PARTE
 const PASTA = new URL(PARTE ? `../data/cache/gravacao-${PARTE}/` : '../data/cache/gravacao/', import.meta.url)
 const TELA = { width: 1920, height: 1080 }
-const RAIO_KM = '200'
+// O cenário ilustrativo (DEMO_VIDEO_R04, seção 4.1) usa o lote do Rio com raio de 100 km.
+const RAIO_KM = process.env.PARTE === 'cenario' ? '100' : '200'
 const VIAGEM_MS = 6500 // mesma duração de voo nos dois terrenos
 const SO = process.env.SO
 
@@ -28,7 +29,7 @@ const dados = JSON.parse(await readFile(new URL('../data/demo-data.json', import
 const CASOS = [
   { id: 'rio', busca: 'Rua do Senado, Rio de Janeiro' },
   { id: 'friburgo', busca: 'Avenida Alberto Braune, Nova Friburgo' },
-].filter((c) => (PARTE === 'exportar' ? c.id === 'friburgo' : !SO || c.id === SO))
+].filter((c) => (PARTE === 'exportar' ? c.id === 'friburgo' : PARTE === 'cenario' ? c.id === 'rio' : !SO || c.id === SO))
 
 await rm(PASTA, { recursive: true, force: true })
 await mkdir(new URL('quadros/', PASTA), { recursive: true })
@@ -203,7 +204,38 @@ for (const caso of CASOS) {
   marcar(`${caso.id}-fim`)
 }
 
-if (!SO || PARTE === 'exportar') try {
+if (PARTE === 'cenario') try {
+  // Aceita a referência ilustrativa de aço e lê o que a ferramenta calcula.
+  marcar('cenario-inicio')
+  await abrirSecao('Fornecedores')
+  const referencia = pagina.locator('details > summary', { hasText: 'Gerdau' }).first()
+  await referencia.scrollIntoViewIfNeeded()
+  await esperar(800)
+  await referencia.click()
+  await esperar(1200)
+  const aceite = pagina.locator('details', { has: pagina.locator(':scope > summary', { hasText: 'Gerdau' }) }).locator('input[type=checkbox]').last()
+  await aceite.scrollIntoViewIfNeeded()
+  await esperar(600)
+  await aceite.click()
+  marcar('cenario-aceito')
+  await esperar(6000)
+  for (const secao of ['Indicadores', 'Resultados']) {
+    await abrirSecao(secao)
+    await esperar(3500)
+    marcas[`cenario-valores-${secao}`] = await pagina.evaluate((t) => {
+      const d = [...document.querySelectorAll('details')].find((x) => new RegExp(`^\\s*${t}`).test(x.querySelector(':scope > summary')?.innerText ?? ''))
+      return d.innerText.split('\n').map((l) => l.trim()).filter((l) => /\d/.test(l) && /(km|\bt\b|kg|CO|MJ|R\$)/.test(l)).slice(0, 60)
+    }, secao)
+    marcar(`cenario-${secao}`)
+  }
+  await esperar(1500)
+  marcar('cenario-fim')
+} catch (erro) {
+  marcas.erroCenario = String(erro).split('\n')[0]
+  console.error('cenário falhou:', marcas.erroCenario)
+}
+
+if ((!SO && !PARTE) || PARTE === 'exportar') try {
   // Vista 3D do entorno do último terreno.
   const [lon, lat] = dados.casos.friburgo.centro
   marcar('3d-inicio')
